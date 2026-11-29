@@ -11,12 +11,9 @@ import {
   Plus,
   Sparkles,
   Trash2,
-  WandSparkles,
 } from "lucide-react";
 import { toast } from "sonner";
 
-import { useReducedMotion } from "@/components/motion/use-reduced-motion";
-import { TextShimmer } from "@/components/motion-primitives/text-shimmer";
 
 import {
   AlertDialog,
@@ -83,7 +80,6 @@ export function PlannerWorkspace({
   userId: string;
 }) {
   const [plan, setPlan] = useState<PlannerPreview | null>(null);
-  const reduce = useReducedMotion();
   const [quota, setQuota] = useState<Quota>(initialQuota);
   const [generating, setGenerating] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -246,17 +242,14 @@ export function PlannerWorkspace({
           />
           <div className="space-y-1">
             <p className="font-medium">AI planning is not configured</p>
-            <p className="text-primary">
-              Add <code className="font-mono text-xs">OPENAI_API_KEY</code> and{" "}
-              <code className="font-mono text-xs">OPENAI_MODEL</code> on the
-              server to enable generation. The rest of Monolith works without
-              it.
+            <p className="text-muted-foreground">
+              Plan generation is unavailable until an administrator configures the AI provider.
             </p>
           </div>
         </div>
       ) : null}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/70 bg-card/70 px-5 py-3.5 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-4 text-sm">
         <p className="text-muted-foreground">
           {quota.remaining > 0 ? (
             <>
@@ -269,27 +262,21 @@ export function PlannerWorkspace({
             "Today's generation limit is used up."
           )}
         </p>
-        <p className="text-xs text-muted-foreground">
-          Generation never saves anything on its own.
-        </p>
+        <p className="text-sm text-muted-foreground">Review before saving</p>
       </div>
 
       {!plan ? (
         <form
           onSubmit={handleGenerate}
-          className="space-y-6 rounded-[1.25rem] border border-border/70 bg-card/80 p-5 sm:p-7"
+          className="max-w-4xl space-y-6 py-2 sm:py-4"
         >
-          <div className="flex items-start gap-3">
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-border/70 bg-background/60 text-primary">
-              <WandSparkles className="size-4" aria-hidden="true" />
-            </span>
+          <div>
             <div>
-              <h2 className="font-brand text-xl font-semibold leading-none tracking-[-0.02em] sm:text-2xl">
-                Describe the idea
+              <h2 className="font-brand text-xl font-semibold sm:text-2xl">
+                Start with an idea
               </h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                A little context produces a more useful draft. You will review
-                every item before it can become a project.
+                Describe the outcome you want. You can edit the plan before creating a project.
               </p>
             </div>
           </div>
@@ -380,24 +367,8 @@ export function PlannerWorkspace({
               ) : (
                 <Sparkles className="size-4" aria-hidden="true" />
               )}
-              {generating ? (
-                reduce ? (
-                  "Building a draft"
-                ) : (
-                  <TextShimmer
-                    duration={1.4}
-                    className="[--base-color:var(--color-muted-foreground)] [--base-gradient-color:var(--color-foreground)]"
-                  >
-                    Building a draft
-                  </TextShimmer>
-                )
-              ) : (
-                "Generate draft"
-              )}
+              {generating ? "Building a draft" : "Generate draft"}
             </Button>
-            <p className="text-xs text-muted-foreground">
-              Draft only. Nothing is written to your workspace yet.
-            </p>
           </div>
         </form>
       ) : (

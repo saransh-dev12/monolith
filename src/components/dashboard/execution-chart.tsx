@@ -233,12 +233,12 @@ export function WeekStrip({ series }: { series: ExecutionDay[] }) {
       className="glass-card rounded-2xl p-6"
     >
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="eyebrow text-muted-foreground">
+        <h2 className="text-sm font-medium text-muted-foreground">
           Focus this week
         </h2>
         <p className="font-brand text-2xl font-bold leading-none tabular-nums tracking-[-0.02em] sm:text-3xl">
           {total}
-          <span className="ml-1 font-sans text-[11px] font-normal text-muted-foreground">
+          <span className="ml-1 font-sans text-xs font-normal text-muted-foreground">
             done tasks updated
           </span>
         </p>
@@ -267,14 +267,14 @@ export function WeekStrip({ series }: { series: ExecutionDay[] }) {
                     : "bg-chart-2/45",
                 )}
               />
-              <span className="num text-[10px] text-muted-foreground">
+              <span className="text-xs tabular-nums text-muted-foreground">
                 {day.label}
               </span>
             </div>
           );
         })}
       </div>
-      <p className="mt-3 num text-[10px] text-muted-foreground">
+      <p className="mt-3 text-xs text-muted-foreground">
         Done per day · your rows only
       </p>
     </section>

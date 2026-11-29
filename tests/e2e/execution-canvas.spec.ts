@@ -65,6 +65,7 @@ test("execution canvas follows the selected project's real milestones and progre
     await expect(secondProject).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(canvas.getByText(secondName, { exact: true })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: new RegExp(`Second project work ${suffix}`) })).toBeVisible();
     await expect(canvas.getByRole("button", { name: new RegExp(milestoneName) })).toHaveCount(0);
     await expect(canvas.getByText(/no (upcoming )?milestones?/i)).toBeVisible();
     await expect(canvas.getByText("0%", { exact: true }).first()).toBeVisible();

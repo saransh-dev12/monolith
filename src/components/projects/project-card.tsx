@@ -12,7 +12,7 @@ export function ProjectCard({ project }: { project: ProjectSummary }) {
   return (
     <Link
       href={`/app/projects/${project.id}`}
-      className="group command-glass relative flex flex-col overflow-hidden rounded-2xl p-5 transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-primary/40 motion-reduce:transform-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="group command-glass relative flex h-full flex-col overflow-hidden rounded-2xl p-6 transition-colors duration-200 hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <div className="flex items-start justify-between gap-3">
         <h2 className="font-brand text-lg font-semibold leading-tight tracking-[-0.02em] transition-colors group-hover:text-primary">
@@ -25,7 +25,7 @@ export function ProjectCard({ project }: { project: ProjectSummary }) {
         {project.description ?? "Add an objective for this project."}
       </p>
 
-      <div className="mt-5 space-y-2">
+      <div className="mt-auto space-y-2 pt-6">
         <div className="flex items-center justify-between text-xs text-muted-foreground">
           <span>Progress</span>
           <span className="tabular-nums">{project.progress.percent}%</span>

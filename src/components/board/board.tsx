@@ -80,7 +80,7 @@ function BoardCard({
         <div className="min-w-0 space-y-1.5">
           <Link
             href={`/app/projects/${task.project_id}`}
-            className="eyebrow text-muted-foreground hover:text-foreground"
+            className="text-xs text-muted-foreground hover:text-foreground"
           >
             {task.projectName}
           </Link>
@@ -153,7 +153,7 @@ function DraggableCard({
       ref={setActivatorNodeRef}
       aria-label={`Drag ${task.title}`}
       disabled={disabled}
-      className="shrink-0 cursor-grab rounded p-1 text-muted-foreground/80 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing disabled:cursor-wait disabled:opacity-40"
+      className="shrink-0 touch-none cursor-grab rounded p-1 text-muted-foreground/80 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing disabled:cursor-wait disabled:opacity-40"
       {...attributes}
       {...listeners}
     >
@@ -165,7 +165,7 @@ function DraggableCard({
     <div
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform) }}
-      className={cn("touch-none", isDragging && "z-10")}
+      className={cn(isDragging && "z-10")}
     >
       <BoardCard
         task={task}
@@ -361,9 +361,9 @@ export function Board({ tasks }: { tasks: BoardTask[] }) {
       onDragCancel={() => setActiveId(null)}
       onDragEnd={handleDragEnd}
     >
-      <p className="mb-4 flex items-center gap-2 eyebrow text-muted-foreground">
+      <p className="mb-4 flex items-center gap-2 text-sm text-muted-foreground">
         <span className="size-1.5 rounded-full bg-chart-2" aria-hidden="true" />
-        Drag the grip to move work · the status menu is the keyboard fallback
+        Drag the handle or use the status menu to move a task
       </p>
       <div className="grid items-start gap-4 lg:grid-cols-3">
         {TASK_STATUS_ORDER.map((status) => (

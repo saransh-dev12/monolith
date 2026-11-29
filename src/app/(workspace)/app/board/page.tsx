@@ -23,8 +23,8 @@ export default async function BoardPage() {
     <>
       <PageHeader
         title="Board"
-        eyebrow="Execution board"
-        description="Move work between columns. Changes save immediately and stay keyboard accessible."
+        eyebrow="Execution"
+        description="See what’s moving and what’s next."
         actions={
           tasks.length > 0 ? (
             <Button asChild variant="outline">

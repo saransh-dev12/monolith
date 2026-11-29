@@ -1,6 +1,25 @@
 import { createClient } from "@supabase/supabase-js";
 import { expect, test } from "@playwright/test";
 
+test("canvas task selection exposes its real context and can be closed by keyboard", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByLabel("Email").fill("demo@monolith.local");
+  await page.getByLabel("Password", { exact: true }).fill("monolith-demo");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.waitForURL("**/app");
+  const work = page.getByRole("region", { name: "Other open project work" });
+  const task = work.getByRole("button").first();
+  await task.focus();
+  await page.keyboard.press("Enter");
+  await expect(task).toHaveAttribute("aria-pressed", "true");
+  await expect(work.getByRole("link", { name: "Open project" })).toBeVisible();
+  await work.getByRole("link", { name: "Open project" }).focus();
+  await page.keyboard.press("Escape");
+  await expect(task).toHaveAttribute("aria-pressed", "false");
+  await expect(task).toBeFocused();
+  await expect(work.getByRole("link", { name: "Open project" })).toHaveCount(0);
+});
+
 test("workspace navigation remains usable with reduced motion", async ({
   page,
 }) => {

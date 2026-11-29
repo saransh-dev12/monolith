@@ -21,12 +21,12 @@ export default async function ProjectsPage(props: PageProps<"/app/projects">) {
   return (
     <>
       <PageHeader
-        eyebrow="Portfolio"
+        eyebrow="Your work"
         title={archived ? "Archived projects" : "Projects"}
         description={
           archived
-            ? "Archived projects keep their tasks and milestones. Restore one to bring it back into active views."
-            : "Every project you own, with progress derived from completed work."
+            ? "Restore a project to bring it back into active work."
+            : "The work you’re moving forward."
         }
         actions={
           <>
