@@ -17,7 +17,7 @@ export default async function PlannerPage() {
     <>
       <PageHeader
         title="Planner"
-        description="Start with an idea. Review the draft, edit it, and confirm only when the plan is worth keeping."
+        description="Turn an idea into a plan you can put to work."
       />
       <PlannerWorkspace key={user.id} configured={configured} initialQuota={quota} userId={user.id} />
     </>

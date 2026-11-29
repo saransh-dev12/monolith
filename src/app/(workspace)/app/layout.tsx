@@ -1,4 +1,5 @@
 import Link from "next/link";
+import localFont from "next/font/local";
 import { Plus } from "lucide-react";
 import { Wordmark } from "@/components/brand/monolith-mark";
 import { RouteTransition } from "@/components/motion/route-transition";
@@ -11,6 +12,12 @@ import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { requireUser } from "@/lib/auth/session";
+
+const bellefair = localFont({
+  src: "../../fonts/bellefair/Bellefair-Regular.ttf",
+  variable: "--font-workspace-editorial",
+  display: "swap",
+});
 
 export default async function WorkspaceLayout({
   children,
@@ -27,7 +34,7 @@ export default async function WorkspaceLayout({
       <WorkspaceShortcuts />
       <div
         data-workspace
-        className="min-h-screen bg-background"
+        className={`${bellefair.variable} min-h-screen bg-background`}
         style={{ "--radius": "0.625rem" } as React.CSSProperties}
       >
         <header className="relative z-30 mx-auto w-full max-w-[1600px] px-4 pt-4 sm:px-6 lg:px-8">

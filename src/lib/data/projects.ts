@@ -192,6 +192,7 @@ export type DashboardData = {
   projects: ProjectSummary[];
   milestones: Array<Pick<Milestone, "id" | "project_id" | "title" | "target_date" | "completed_at"> & { projectName: string }>;
   focusTasks: DashboardTask[];
+  projectFocusTasks: Record<string, DashboardTask[]>;
   nextTasks: DashboardTask[];
   stageCounts: { todo: number; inProgress: number; done: number };
   inProgressTasks: DashboardTask[];
@@ -224,6 +225,7 @@ export async function getDashboardData(): Promise<DashboardData> {
       projects: [],
       milestones: [],
       focusTasks: [],
+      projectFocusTasks: {},
       nextTasks: [],
       stageCounts: { todo: 0, inProgress: 0, done: 0 },
       inProgressTasks: [],
@@ -283,8 +285,14 @@ export async function getDashboardData(): Promise<DashboardData> {
     projects.map((project) => [project.id, project.name]),
   );
   const activeProjectIds = new Set(projects.filter((project) => project.status === "active").map((project) => project.id));
-  const focusTasks = rankFocusTasks(tasks.filter((task) => activeProjectIds.has(task.project_id)), new Date().toISOString().slice(0, 10))
-    .slice(0, 4).map((task) => ({ ...task, projectName: projectNames.get(task.project_id) ?? "Project" }));
+  const rankedTasks = rankFocusTasks(tasks.filter((task) => activeProjectIds.has(task.project_id)), new Date().toISOString().slice(0, 10))
+    .map((task) => ({ ...task, projectName: projectNames.get(task.project_id) ?? "Project" }));
+  const focusTasks = rankedTasks.slice(0, 4);
+  const projectFocusTasks: Record<string, DashboardTask[]> = {};
+  for (const task of rankedTasks) {
+    const projectTasks = projectFocusTasks[task.project_id] ??= [];
+    if (projectTasks.length < 4) projectTasks.push(task);
+  }
 
   const nextTasks = tasks
     .filter((task) => task.status !== "done")
@@ -375,6 +383,7 @@ export async function getDashboardData(): Promise<DashboardData> {
     }),
     milestones: milestones.map((milestone) => ({ ...milestone, projectName: projectNames.get(milestone.project_id) ?? "Project" })),
     focusTasks,
+    projectFocusTasks,
     nextTasks,
     stageCounts,
     inProgressTasks,

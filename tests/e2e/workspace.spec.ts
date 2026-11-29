@@ -73,7 +73,7 @@ test.describe("core workspace flow", () => {
       page.getByRole("heading", { name: "Execution timeline" }),
     ).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: "Project landscape" }),
+      page.getByRole("heading", { name: "Active projects" }),
     ).toBeVisible();
     await page.getByRole("link", { name: "Open project", exact: true }).click();
     await expect(page).toHaveURL(

@@ -576,12 +576,28 @@
 }
 
 /* The execution field carries real project state; the surrounding panels stay usable without blur. */
+.font-workspace-editorial { font-family: var(--font-workspace-editorial), Georgia, serif; font-weight: 400; }
 .command-reference-shell { padding-bottom: 3rem; }
 .command-reference-header { display: flex; align-items: end; justify-content: space-between; gap: 1rem; padding-bottom: 1rem; }
 .command-reference-layout { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: 1rem; align-items: start; }
 .command-reference-canvas { position: relative; isolation: isolate; display: flex; min-width: 0; min-height: 41rem; flex-direction: column; overflow: hidden; border: 1px solid var(--border); border-radius: 1rem; background: var(--card); padding: clamp(1rem, 2.5vw, 2rem); }
-.command-reference-canvas::before { position: absolute; z-index: -1; inset: 0; content: ""; background: linear-gradient(90deg, rgb(8 8 8 / 94%), rgb(8 8 8 / 53%)), url("/images/execution-canvas.jpg") center / cover; }
+.command-reference-canvas::before { position: absolute; z-index: -1; inset: 0; content: ""; background: linear-gradient(90deg, rgb(8 8 8 / 88%), rgb(8 8 8 / 48%)), url("/images/execution-canvas.jpg") center / cover; }
 .command-canvas-heading { position: relative; z-index: 1; }
+.command-canvas-work { width: min(100%, 27rem); margin-top: 3rem; }
+.command-work-item { display: flex; align-items: center; gap: .75rem; padding: .625rem .875rem; border: 1px solid var(--border); border-radius: 1rem; background: var(--card); transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease; }
+.command-work-item:hover { border-color: color-mix(in srgb, var(--primary) 50%, var(--border)); background: var(--card); }
+.command-work-item:active { transform: scale(.99); }
+.command-work-item:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.command-work-item[aria-pressed="true"] { border-color: var(--primary); }
+.command-work-item > span:nth-child(2) { flex: 1; }
+.command-work-marker { width: .5rem; height: .5rem; flex: none; border-radius: 50%; background: var(--primary); }
+.command-work-detail { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: .75rem; padding: 1rem; border: 1px solid var(--border); border-radius: .75rem; background: var(--card); }
+.command-work-distribution { height: .375rem; overflow: hidden; border-radius: 999px; background: var(--muted); margin-top: .75rem; }
+.command-work-distribution > span { display: block; height: 100%; border-radius: inherit; background: var(--primary); }
+.command-progress-ring { position: relative; display: grid; width: 5rem; height: 5rem; flex: none; place-items: center; }
+.command-progress-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); fill: none; stroke-width: 3; }
+.command-progress-track { stroke: var(--muted); }
+.command-progress-fill { stroke: var(--primary); stroke-linecap: round; }
 .command-canvas-milestones { width: min(100%, 38rem); margin-top: auto; padding-top: 4rem; }
 .command-canvas-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-top: 1.5rem; }
 .command-reference-panel, .command-reference-rail { background: var(--card); border: 1px solid var(--border); border-radius: .8rem; }
@@ -593,7 +609,7 @@
 .command-reference-projects, .command-reference-timeline { min-width: 0; border-top: 1px solid var(--border); padding-top: 1.25rem; }
 .command-reference-projects { grid-column: 1; }
 .command-reference-timeline { grid-column: 1; }
-.command-empty-stage { min-height: 24rem; border: 1px solid var(--border); border-radius: 1rem; background: var(--card); padding: clamp(1.5rem, 5vw, 4rem); }
+.command-empty-stage { display: flex; min-height: min(32rem, 65vh); flex-direction: column; align-items: flex-start; justify-content: center; border: 1px solid var(--border); border-radius: 1rem; background: linear-gradient(90deg, rgb(8 8 8 / 94%), rgb(8 8 8 / 72%)), url('/images/execution-canvas.jpg') center / cover; padding: clamp(1.5rem, 5vw, 4rem); }
 @supports (backdrop-filter: blur(1px)) {
   @media not (prefers-reduced-transparency: reduce) {
     .command-reference-panel, .command-reference-rail { background: color-mix(in srgb, var(--card) 92%, transparent); backdrop-filter: blur(16px); }
@@ -611,13 +627,27 @@
   .command-reference-panel { padding: .75rem; }
 }
 @media (min-width: 1024px) {
-  .command-reference-rail { grid-column: 2; grid-row: 1 / span 3; }
+  .command-reference-layout { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .command-reference-canvas { grid-area: 1 / 1; align-self: stretch; min-height: 46rem; padding-right: 23rem; }
+  .command-reference-rail { grid-area: 1 / 1; align-self: start; justify-self: end; z-index: 2; width: 20rem; margin: 1rem; }
+  .command-rail-focus, .command-rail-section { padding: 1rem; }
+  .command-reference-projects, .command-reference-timeline { margin-top: 2rem; }
+  .command-canvas-work { width: 100%; margin-top: 1rem; }
+  .command-canvas-milestones { padding-top: 2rem; }
+  .command-canvas-work ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+  .command-canvas-work li { position: relative; }
+  .command-canvas-work li:nth-child(2) { margin-top: 2rem; }
+  .command-canvas-work li:nth-child(3) { margin-top: .75rem; }
+  .command-work-detail { position: absolute; top: 100%; left: 0; z-index: 5; width: max(100%, 18rem); box-shadow: 0 12px 32px rgb(0 0 0 / 35%); }
+  .command-canvas-work li:last-child .command-work-detail { right: 0; left: auto; }
 }
+@media (prefers-reduced-motion: reduce) { .command-work-item { transition: none; } .command-work-item:active { transform: none; } }
 @media (max-width: 639px) {
-  .command-reference-layout { grid-template-areas: "heading" "focus" "milestones" "bottom" "overview" "activity" "projects" "timeline"; }
+  .command-reference-layout { grid-template-areas: "heading" "focus" "work" "milestones" "bottom" "overview" "activity" "projects" "timeline"; }
   .command-reference-canvas, .command-reference-rail { display: contents; }
   .command-reference-canvas::before { display: none; }
-  .command-canvas-heading { grid-area: heading; border-radius: .8rem; padding: 1rem; background: var(--card); }
+  .command-canvas-heading { grid-area: heading; border: 1px solid var(--border); border-radius: .8rem; padding: 1.25rem; background: linear-gradient(90deg, rgb(8 8 8 / 96%), rgb(8 8 8 / 72%)), url('/images/execution-canvas.jpg') center / cover; }
+  .command-canvas-work { grid-area: work; width: 100%; margin: 0; }
   .command-canvas-milestones { grid-area: milestones; margin: 0; padding: 1rem; border: 1px solid var(--border); border-radius: .8rem; background: var(--card); }
   .command-canvas-bottom { grid-area: bottom; margin: 0; }
   .command-rail-focus { grid-area: focus; border: 1px solid var(--border); border-top: 2px solid var(--primary); border-radius: .8rem; background: var(--card); }
