@@ -2,7 +2,11 @@ import { z } from "zod";
 
 import { taskPrioritySchema } from "@/lib/validation/schemas";
 
-export const modelPlanSchema = z.object({
+/**
+ * A hand-written plan template. Dates are expressed as whole-day offsets from
+ * the day the template is chosen, so one template works on any date.
+ */
+export const planTemplateSchema = z.object({
   projectName: z.string().trim().min(1).max(120),
   projectDescription: z.string().trim().max(1200),
   milestones: z
@@ -28,10 +32,11 @@ export const modelPlanSchema = z.object({
     .max(20),
 });
 
-export type ModelPlan = z.infer<typeof modelPlanSchema>;
+export type PlanTemplate = z.infer<typeof planTemplateSchema>;
 
-export const modelPlanJsonSchema = (() => {
-  const schema = z.toJSONSchema(modelPlanSchema, {
+/** JSON Schema for the same shape, used to ask a model for structured output. */
+export const planTemplateJsonSchema = (() => {
+  const schema = z.toJSONSchema(planTemplateSchema, {
     target: "draft-7",
   }) as Record<string, unknown>;
   delete schema.$schema;

@@ -2,21 +2,30 @@
 
 ## Unreleased
 
-### Added
-- Planner: when no AI provider is configured, a hand-written example plan can
-  be loaded, reviewed, edited and saved through the same confirm path. It is
-  labelled as an example, not AI output.
-- Empty Command Center: "Or start from a sample project" saves the example
-  plan as a real project in one click (idempotent, so a double click creates one project).
-- `GET /api/health` now performs a real database round trip in addition to the
-  Auth check. It returns 200 only when both succeed and 503 otherwise.
-
 ### Changed
+- AI drafting no longer uses OpenAI. It calls any OpenAI-compatible endpoint
+  (default: OpenRouter's free auto-router) with plain `fetch`, validates the
+  output with Zod, retries once, and reports a busy provider clearly. On
+  OpenRouter only free models are accepted, so a paid model disables AI
+  instead of billing the account. The `openai` dependency was removed.
+- Settings: `OPENAI_API_KEY`, `OPENAI_MODEL`, `OPENAI_BASE_URL` became
+  `PLANNER_AI_API_KEY`, `PLANNER_AI_MODEL`, `PLANNER_AI_BASE_URL`.
+- Privacy and Terms describe the optional third-party AI service and the
+  built-in templates accurately.
 - `/api/health` `database` is now `reachable` or `unreachable` (it was
   `unverified`). Point uptime monitors at the HTTP status.
 - Planner "not configured" copy no longer names server environment variables
   in browser-visible text or API errors.
 - CI pins the Supabase CLI instead of using `latest`.
+
+### Added
+- Planner templates (portfolio site, exam sprint, small event): hand-written
+  starting points that work with no AI provider, reviewed and saved through the
+  same confirm path.
+- Empty Command Center: "Or start from a sample project" saves the first
+  template as a real project in one click (idempotent, so a double click creates one project).
+- `GET /api/health` now performs a real database round trip in addition to the
+  Auth check. It returns 200 only when both succeed and 503 otherwise.
 
 ### Fixed
 - A malformed project id (for example `/app/projects/new`) shows the

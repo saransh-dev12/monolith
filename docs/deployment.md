@@ -30,10 +30,11 @@ variables were introduced by the UI work.
 | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | Production project URL (public). |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable anon/publishable key (public; RLS is the guard). |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server-only. Planner quota + atomic saves. Never expose. |
-| `OPENAI_API_KEY` / `OPENAI_MODEL` | Server-only. Leave empty to disable AI planning (UI states it honestly). |
-| `OPENAI_BASE_URL` | Optional (OpenAI-compatible endpoints). |
-| `PLANNER_DAILY_LIMIT` | Per-user daily generations, 1–50. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server-only. Planner quota + account admin. Never expose. |
+| `PLANNER_AI_API_KEY` | Server-only, optional. Free OpenRouter key; leave empty for templates only. |
+| `PLANNER_AI_MODEL` | Default `openrouter/free`. Only free models are accepted on OpenRouter. |
+| `PLANNER_AI_BASE_URL` | Optional OpenAI-compatible base URL. |
+| `PLANNER_DAILY_LIMIT` | Per-user daily drafts, 1–50. |
 | `NEXT_PUBLIC_SITE_URL` | Canonical origin, e.g. `https://monolith.example.com` — used for auth redirects and metadata. |
 
 Local reference: `.env.example`.
@@ -52,14 +53,14 @@ refresh → sign-out on production.
 2. Add every variable from §2 (production scope).
 3. Deploy, then run the release smoke tests from
    `docs/v1-release-readiness.md`: user isolation, project/task/milestone
-   CRUD, board status persistence, dashboard accuracy, planner quota +
-   provider-failure paths (with disposable data, cleaned afterwards).
+   CRUD, board status persistence, dashboard accuracy, planner template
+   save and retry paths (with disposable data, cleaned afterwards).
 4. Performance/UX spot checks: landing 3D journey (WebGL + reduced-motion
    fallback), dashboard, board drag, mobile 390 px, zero console errors.
 
 ## 5. Still open before tagging v1.0
 
-- Live AI generation exercised once against production OpenAI keys.
+- Live AI drafting exercised once with a free OpenRouter key (provider cap: about 50 requests per day on a free account).
 - Large-account list/chart verification (200-row API cap exercised only
   in CI).
 - Reconcile remaining checkboxes in `docs/v1-release-readiness.md`, then

@@ -20,7 +20,7 @@ Vitest 40/40, pgTAP 36/36, axe WCAG 2.2 AA audit (4/4 suites), Lighthouse
 | Kanban drag-and-drop + accessible status fallback | PASS | e2e drag + status-select tests |
 | Milestone CRUD + completion + progress integration | PASS | e2e + pgTAP |
 | Command Center metrics, execution chart, focus week, next-up | PASS | e2e (incl. 1,000+ task large-account spec) |
-| AI planner draft → review → edit → confirm (atomic save) | PASS (mock provider, local) | vitest + e2e persistence gate |
+| AI planner draft → review → edit → confirm (atomic save) | CHANGED 2026-12-01 (free OpenRouter provider + template fallback; mock provider tests) | vitest + e2e persistence gate |
 | Live AI planner generation in production | BLOCKED | Needs `OPENAI_API_KEY` in Vercel env |
 | Planner daily quota (Postgres-enforced) | PASS | pgTAP + API tests |
 | Account deletion with full data cleanup | PASS | e2e + production smoke (cascade verified live) |

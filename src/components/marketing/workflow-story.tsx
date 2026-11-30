@@ -82,13 +82,13 @@ function PlanVisual() {
         <span className="inline-flex items-center gap-1.5 eyebrow text-muted-foreground">
           <Sparkles className="size-3 text-primary" aria-hidden="true" />
           {reduce ? (
-            "AI draft"
+            "Plan draft"
           ) : (
             <TextShimmer
               duration={2.2}
               className="[--base-color:var(--color-muted-foreground)] [--base-gradient-color:var(--color-foreground)]"
             >
-              AI draft
+              Plan draft
             </TextShimmer>
           )}
         </span>

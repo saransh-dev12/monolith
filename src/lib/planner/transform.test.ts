@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { modelPlanJsonSchema, modelPlanSchema } from "@/lib/ai/plan-schema";
+import { planTemplateSchema } from "@/lib/planner/template-schema";
 import { buildPlannerPreview } from "@/lib/planner/transform";
 
 const modelPlan = {
@@ -34,9 +34,9 @@ const modelPlan = {
   ],
 };
 
-describe("model plan schema", () => {
+describe("plan template schema", () => {
   it("rejects offsets outside a year", () => {
-    const result = modelPlanSchema.safeParse({
+    const result = planTemplateSchema.safeParse({
       ...modelPlan,
       tasks: [
         { ...modelPlan.tasks[0], dueOffsetDays: 500 },
@@ -45,12 +45,6 @@ describe("model plan schema", () => {
     });
 
     expect(result.success).toBe(false);
-  });
-
-  it("produces a strict JSON schema for structured output", () => {
-    expect(modelPlanJsonSchema.type).toBe("object");
-    expect(modelPlanJsonSchema.additionalProperties).toBe(false);
-    expect(Array.isArray(modelPlanJsonSchema.required)).toBe(true);
   });
 });
 
@@ -64,7 +58,7 @@ describe("planner transform", () => {
     expect(preview.tasks[0]?.priority).toBe("high");
   });
 
-  it("normalizes empty model descriptions", () => {
+  it("normalizes empty descriptions", () => {
     const preview = buildPlannerPreview(modelPlan, "2026-10-24");
 
     expect(preview.milestones[1]?.description).toBeNull();

@@ -1,5 +1,7 @@
 # Monolith architecture
 
+> **Update 2026-12-01:** The OpenAI integration was replaced by an optional, provider-neutral client (`src/lib/ai/planner.ts`) that calls any OpenAI-compatible Chat Completions endpoint, defaulting to OpenRouter's free models and refusing paid ones. Built-in templates (`src/lib/planner/templates.ts`) work with no provider and feed the same review, edit and idempotent save flow. Sections below that name OpenAI or the Responses API are historical.
+>
 > The material below the current-system overview is a historical architecture proposal, not release evidence. Some proposed design and tooling details have changed. See the [ship checklist](v1-ship-checklist.md) and [evidence register](V1_EVIDENCE_REGISTER.md) for current verification status.
 
 ## Current system overview
@@ -9,14 +11,15 @@ flowchart LR
   Browser[Browser] --> Next[Next.js App Router]
   Next --> Auth[Supabase Auth]
   Next --> DB[Supabase Postgres with RLS]
-  Next --> AI[OpenAI provider]
+  Next --> Templates[Built-in plan templates]
+  Next --> AI[Optional free AI via OpenAI-compatible API]
   Next --> Quota[Server-only quota client]
   Quota --> DB
 ```
 
 The workspace renders user-scoped data on the server; interactive components call validated route handlers. Authenticated requests use a cookie-aware Supabase client and database RLS. Project ownership controls access to related tasks and milestones; deleting a project cascades to its children. Privileged quota and account operations use server-only credentials. These are architectural boundaries, not a substitute for production configuration verification.
 
-Planner generation reserves quota and requests a structured draft from the configured provider. The draft is validated and presented for human editing; generation itself does not create project records. On confirmation, the server validates the reviewed draft and invokes a transactional database function. The current working tree adds keyed confirmation for retry protection; the legacy unkeyed route remains compatible and is not idempotent. The submitted draft and confirmation key can be recovered after reload in the same browser tab using user-scoped session storage; closing the tab, clearing storage or changing devices can lose this recovery information. The new migration must be applied before the new application code. Provider availability, production rollout and cross-request behavior still require release-specific verification.
+Choosing a planner template builds an editable draft in the browser from built-in data. Optional AI generation reserves quota and requests a structured draft from the configured free provider, with one retry and a template fallback. Neither path creates project records until the user confirms. On confirmation, the server validates the reviewed draft and invokes a transactional database function. The current working tree adds keyed confirmation for retry protection; the legacy unkeyed route remains compatible and is not idempotent. The submitted draft and confirmation key can be recovered after reload in the same browser tab using user-scoped session storage; closing the tab, clearing storage or changing devices can lose this recovery information. The new migration must be applied before the new application code. Provider availability, production rollout and cross-request behavior still require release-specific verification.
 
 ## Historical proposal
 

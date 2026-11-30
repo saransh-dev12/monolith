@@ -214,7 +214,7 @@ export default async function HomePage() {
               </div>
             </div>
             <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-border pt-5 text-xs text-muted-foreground sm:flex-row sm:items-center">
-              <p>© 2026 Monolith. Built with Next.js, Supabase, and OpenAI.</p>
+              <p>© 2026 Monolith. Built with Next.js and Supabase.</p>
               <div className="flex items-center gap-5">
                 <Link href="/privacy" className="hover:text-foreground">
                   Privacy

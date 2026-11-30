@@ -10,14 +10,17 @@ export const metadata = {
 
 export default async function PlannerPage() {
   const user = await requireUser();
-  const quota = await getPlannerUsage();
   const configured = isPlannerConfigured();
+  // Usage is only meaningful when generation is enabled; skip the lookup otherwise.
+  const quota = configured
+    ? await getPlannerUsage()
+    : { used: 0, limit: 0, remaining: 0 };
 
   return (
     <>
       <PageHeader
         title="Planner"
-        description="Turn an idea into a plan you can put to work."
+        description="Draft a plan from an idea, or start from a template. Edit it, then save it as a project."
       />
       <PlannerWorkspace key={user.id} configured={configured} initialQuota={quota} userId={user.id} />
     </>

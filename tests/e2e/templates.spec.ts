@@ -26,7 +26,7 @@ test("a malformed project id shows the not-found page, not a generic error", asy
   await expect(page.getByText("This view could not load")).toHaveCount(0);
 });
 
-test("with AI off, the example plan can be reviewed, labelled honestly, and saved", async ({ page }) => {
+test("a template can be chosen, reviewed, edited and saved as a project", async ({ page }) => {
   const client = localClient();
   const auth = await client.auth.signInWithPassword({ email: "demo@monolith.local", password: "monolith-demo" });
   if (auth.error) throw new Error("Could not sign in local fixture user");
@@ -34,17 +34,19 @@ test("with AI off, the example plan can be reviewed, labelled honestly, and save
   try {
     await signIn(page, "demo@monolith.local", "monolith-demo");
     await page.goto("/app/planner");
-    await expect(page.getByText("AI planning is switched off on this deployment")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Generate draft" })).toBeDisabled();
+    await expect(page.getByRole("heading", { name: "Start from a template" })).toBeVisible();
+    // With no provider key, drafting is off and the page says so; templates still work.
+    await expect(page.getByText("AI drafting is not enabled on this deployment")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Generate draft" })).toHaveCount(0);
 
-    await page.getByRole("button", { name: "Load an example plan" }).click();
-    await expect(page.getByText("written by hand, not AI-generated")).toBeVisible();
+    await page.getByRole("button", { name: /Prepare for an exam in three weeks/ }).click();
+    await expect(page.getByText("Template: Prepare for an exam in three weeks")).toBeVisible();
 
     await page.getByRole("button", { name: "Confirm and save" }).click();
     await page.getByRole("button", { name: "Save plan" }).click();
     await page.waitForURL("**/app/projects/*");
     projectId = page.url().split("/").pop();
-    await expect(page.getByRole("heading", { name: "Example: launch a small portfolio site" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Exam preparation sprint" })).toBeVisible();
   } finally {
     if (projectId) await client.from("projects").delete().eq("id", projectId);
   }
@@ -63,7 +65,7 @@ test("an empty account can start from a sample project in one click, once", asyn
     const button = page.getByRole("button", { name: "Or start from a sample project" });
     await button.dblclick();
     await page.waitForURL("**/app/projects/*");
-    await expect(page.getByRole("heading", { name: "Example: launch a small portfolio site" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Launch a small portfolio site" })).toBeVisible();
 
     const authed = await client.auth.signInWithPassword({ email, password });
     if (authed.error) throw new Error("Could not sign in fixture user");

@@ -1,5 +1,7 @@
 # V1 engineering backlog
 
+> **Update 2026-12-01:** The provider changed from OpenAI to an optional free, OpenAI-compatible endpoint (OpenRouter by default) with template fallback. "Live AI" verification now means a free OpenRouter key.
+
 Snapshot: 2026-11-27; base commit `18c5549bb0d5c383ca2eb2eb502dbe09a199180f` with a pre-existing uncommitted workspace redesign. Priorities reflect current audit evidence, not a release sign-off. See [evidence](V1_EVIDENCE_REGISTER.md) and [release blockers](v1-release-readiness.md).
 
 ## P0 — workflow correctness and security

@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <LegalShell title="Privacy Policy" updated="November 6, 2026">
+    <LegalShell title="Privacy Policy" updated="December 1, 2026">
       <section>
         <h2>What we collect</h2>
         <p>
@@ -17,7 +17,7 @@ export default function PrivacyPage() {
         </p>
         <ul>
           <li>Your account email and the display name you choose.</li>
-          <li>The content you create: projects, tasks, milestones, and planner drafts.</li>
+          <li>The content you create: projects, tasks, and milestones.</li>
           <li>Timestamps of your activity inside the workspace.</li>
         </ul>
         <p>
@@ -36,13 +36,18 @@ export default function PrivacyPage() {
         </p>
       </section>
       <section>
-        <h2>AI planning</h2>
+        <h2>Planner templates and optional AI drafting</h2>
         <p>
-          The AI planner sends the text you write (and nothing else) to
-          OpenAI&apos;s API to draft a plan. Drafts are returned for your
-          review and are never saved to the database until you explicitly
-          confirm. If the planner is not configured, no data leaves the
-          application and the feature states so plainly.
+          The planner&apos;s templates are built into the application; choosing
+          one sends nothing to a third party. When AI drafting is enabled on a
+          deployment, the text you type into the idea form (and nothing else)
+          is sent to an AI service, currently OpenRouter&apos;s free models,
+          which route requests to third-party model providers. Free models are
+          operated under those providers&apos; own terms and may log requests
+          or use them to improve their models, so do not enter anything
+          private. Drafts stay in your browser until you explicitly confirm
+          them, and only then are saved to your account. If AI drafting is not
+          enabled, no planner text leaves the application.
         </p>
       </section>
       <section>

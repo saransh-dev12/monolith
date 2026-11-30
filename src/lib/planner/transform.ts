@@ -1,9 +1,9 @@
 import { addDaysIso } from "@/lib/format";
-import type { ModelPlan } from "@/lib/ai/plan-schema";
+import type { PlanTemplate } from "@/lib/planner/template-schema";
 import type { PlannerPreview } from "@/lib/validation/schemas";
 
 export function buildPlannerPreview(
-  plan: ModelPlan,
+  plan: PlanTemplate,
   todayIso: string,
 ): PlannerPreview {
   return {

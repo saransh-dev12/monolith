@@ -228,7 +228,7 @@ export default function BrutalismPage() {
                   "Confirm",
                   "Execute",
                   "Read progress from records",
-                  "No silent AI writes",
+                  "No silent writes",
                 ].map((item) => (
                   <span key={item} className="flex items-center gap-6">
                     {item}
