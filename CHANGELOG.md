@@ -1,5 +1,27 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- Planner: when no AI provider is configured, a hand-written example plan can
+  be loaded, reviewed, edited and saved through the same confirm path. It is
+  labelled as an example, not AI output.
+- Empty Command Center: "Or start from a sample project" saves the example
+  plan as a real project in one click (idempotent, so a double click creates one project).
+- `GET /api/health` now performs a real database round trip in addition to the
+  Auth check. It returns 200 only when both succeed and 503 otherwise.
+
+### Changed
+- `/api/health` `database` is now `reachable` or `unreachable` (it was
+  `unverified`). Point uptime monitors at the HTTP status.
+- Planner "not configured" copy no longer names server environment variables
+  in browser-visible text or API errors.
+- CI pins the Supabase CLI instead of using `latest`.
+
+### Fixed
+- A malformed project id (for example `/app/projects/new`) shows the
+  "Project not found" page instead of a generic error screen.
+
 ## 1.0.0-rc1 — 2026-11-07
 
 Release candidate deployed to production: `https://monolith-navy.vercel.app`
