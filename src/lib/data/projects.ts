@@ -1,5 +1,7 @@
 import "server-only";
 
+import { z } from "zod";
+
 import { createClient } from "@/lib/supabase/server";
 import { fetchAll, fetchByProjectBatches } from "@/lib/data/pagination";
 import { rankFocusTasks } from "@/lib/data/dashboard-model";
@@ -118,6 +120,12 @@ export async function listProjects(options?: {
 export async function getProjectDetail(
   projectId: string,
 ): Promise<ProjectDetail | null> {
+  // A malformed id can never match a row. Treat it as "not found" instead of
+  // letting Postgres reject the uuid cast and surfacing a generic error page.
+  if (!z.uuid().safeParse(projectId).success) {
+    return null;
+  }
+
   const supabase = await createClient();
 
   const { data: project, error } = await supabase
