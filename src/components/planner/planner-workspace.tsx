@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import {
-  AlertTriangle,
   ArrowRight,
   Check,
   LoaderCircle,
@@ -32,7 +31,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { apiRequest } from "@/lib/client/api";
 import { addDaysIso, todayIsoDate } from "@/lib/format";
-import { buildExamplePlan } from "@/lib/planner/example-plan";
+import { buildTemplatePlan, getPlanTemplate, PLAN_TEMPLATES } from "@/lib/planner/templates";
 import { plannerConfirmationSchema } from "@/lib/validation/schemas";
 import type {
   PlannerMilestone,
@@ -81,7 +80,8 @@ export function PlannerWorkspace({
   userId: string;
 }) {
   const [plan, setPlan] = useState<PlannerPreview | null>(null);
-  const [isExample, setIsExample] = useState(false);
+  const [templateLabel, setTemplateLabel] = useState<string | null>(null);
+  const [aiDraft, setAiDraft] = useState(false);
   const [quota, setQuota] = useState<Quota>(initialQuota);
   const [generating, setGenerating] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -136,11 +136,7 @@ export function PlannerWorkspace({
     setError(null);
     setGenerating(true);
 
-    const result = await apiRequest<GenerateResponse>(
-      "/api/planner/generate",
-      "POST",
-      body,
-    );
+    const result = await apiRequest<GenerateResponse>("/api/planner/generate", "POST", body);
 
     setGenerating(false);
 
@@ -149,17 +145,20 @@ export function PlannerWorkspace({
       return;
     }
 
-    setIsExample(false);
+    setTemplateLabel(null);
+    setAiDraft(true);
     setPlan(result.data.plan);
     setQuota(result.data.quota);
     toast.success("Draft plan ready for review.");
   }
 
-  function handleLoadExample() {
-    if (generating || saving || confirmation.current) return;
+  function handleChooseTemplate(id: string) {
+    const template = getPlanTemplate(id);
+    if (!template || saving || confirmation.current) return;
     setError(null);
-    setIsExample(true);
-    setPlan(buildExamplePlan(todayIsoDate()));
+    setAiDraft(false);
+    setTemplateLabel(template.label);
+    setPlan(buildTemplatePlan(template, todayIsoDate()));
   }
 
   async function handleSave() {
@@ -241,110 +240,136 @@ export function PlannerWorkspace({
 
   return (
     <div className="space-y-5 sm:space-y-6">
-      {!configured ? (
-        <div
-          role="status"
-          className="flex gap-3 rounded-2xl border border-primary/25 bg-card/80 p-4 text-sm"
-        >
-          <AlertTriangle
-            className="mt-0.5 size-4 shrink-0"
-            aria-hidden="true"
-          />
-          <div className="space-y-1">
-            <p className="font-medium">AI planning is switched off on this deployment</p>
-            <p className="text-muted-foreground">
-              Generating a plan from your own idea needs an AI provider, which is not set up
-              here. You can still load an example plan to try the review, edit and save steps.
-            </p>
-          </div>
-        </div>
-      ) : null}
-
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-4 text-sm">
-        <p className="text-muted-foreground">
-          {quota.remaining > 0 ? (
-            <>
-              <span className="font-medium text-foreground">
-                {quota.remaining}
-              </span>{" "}
-              of {quota.limit} plan generations left today
-            </>
-          ) : (
-            "Today's generation limit is used up."
-          )}
-        </p>
-        <p className="text-sm text-muted-foreground">Review before saving</p>
-      </div>
-
       {!plan ? (
-        <form
-          onSubmit={handleGenerate}
-          className="max-w-4xl space-y-6 py-2 sm:py-4"
-        >
-          <div>
+        <div className="max-w-4xl space-y-10 py-2 sm:py-4">
+          <section aria-labelledby="planner-ai-heading" className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-3 text-sm">
+              <h2 id="planner-ai-heading" className="sr-only">Generate a draft</h2>
+              <p className="text-muted-foreground">
+                {configured ? (
+                  quota.remaining > 0 ? (
+                    <>
+                      <span className="font-medium text-foreground">{quota.remaining}</span>{" "}
+                      of {quota.limit} draft generations left today
+                    </>
+                  ) : (
+                    "Today's generation limit is used up. Templates are always available."
+                  )
+                ) : (
+                  "AI drafting is not enabled on this deployment. Templates below work without it."
+                )}
+              </p>
+              <p className="text-sm text-muted-foreground">Review before saving</p>
+            </div>
+          {configured ? (
+          <form
+            onSubmit={handleGenerate}
+            className="space-y-6"
+          >
             <div>
-              <h2 className="font-brand text-xl font-semibold sm:text-2xl">
-                Start with an idea
-              </h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Describe the outcome you want. You can edit the plan before creating a project.
+              <div>
+                <h2 className="font-brand text-xl font-semibold sm:text-2xl">
+                  Describe your idea
+                </h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Describe the outcome you want. You can edit the plan before creating a project.
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="planner-idea">Idea</Label>
+              <Textarea
+                id="planner-idea"
+                name="idea"
+                rows={5}
+                minLength={20}
+                maxLength={1200}
+                required
+                placeholder="A small site that helps local running clubs publish routes, meeting points, and weekly schedules."
+              />
+              <p className="text-xs text-muted-foreground">
+                At least 20 characters. Avoid pasting private credentials or
+                personal data.
               </p>
             </div>
-          </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="planner-idea">Idea</Label>
-            <Textarea
-              id="planner-idea"
-              name="idea"
-              rows={5}
-              minLength={20}
-              maxLength={1200}
-              required
-              placeholder="A small site that helps local running clubs publish routes, meeting points, and weekly schedules."
-            />
-            <p className="text-xs text-muted-foreground">
-              At least 20 characters. Avoid pasting private credentials or
-              personal data.
-            </p>
-          </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="planner-audience">Audience (optional)</Label>
+                <Input
+                  id="planner-audience"
+                  name="audience"
+                  maxLength={200}
+                  placeholder="Solo runners and club organizers"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="planner-duration">Planning horizon</Label>
+                <select
+                  id="planner-duration"
+                  name="durationWeeks"
+                  defaultValue="4"
+                  className={selectClasses}
+                >
+                  {[1, 2, 3, 4, 6, 8, 12].map((weeks) => (
+                    <option key={weeks} value={weeks}>
+                      {weeks} {weeks === 1 ? "week" : "weeks"}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="planner-audience">Audience (optional)</Label>
-              <Input
-                id="planner-audience"
-                name="audience"
-                maxLength={200}
-                placeholder="Solo runners and club organizers"
+              <Label htmlFor="planner-constraints">Constraints (optional)</Label>
+              <Textarea
+                id="planner-constraints"
+                name="constraints"
+                rows={2}
+                maxLength={500}
+                placeholder="Evenings only, no budget for paid services, must work on mobile."
               />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="planner-duration">Planning horizon</Label>
-              <select
-                id="planner-duration"
-                name="durationWeeks"
-                defaultValue="4"
-                className={selectClasses}
-              >
-                {[1, 2, 3, 4, 6, 8, 12].map((weeks) => (
-                  <option key={weeks} value={weeks}>
-                    {weeks} {weeks === 1 ? "week" : "weeks"}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="planner-constraints">Constraints (optional)</Label>
-            <Textarea
-              id="planner-constraints"
-              name="constraints"
-              rows={2}
-              maxLength={500}
-              placeholder="Evenings only, no budget for paid services, must work on mobile."
-            />
+
+            <div className="flex flex-wrap items-center gap-3">
+              <Button
+                type="submit"
+                disabled={generationDisabled}
+                title={
+                  recovered
+                    ? "Resolve or discard the submitted draft first."
+                    : !configured
+                    ? "AI planning is not available on this deployment."
+                    : quota.remaining < 1
+                      ? "Daily limit reached."
+                      : undefined
+                }
+              >
+                {generating ? (
+                  <LoaderCircle
+                    className="size-4 animate-spin"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <Sparkles className="size-4" aria-hidden="true" />
+                )}
+                {generating ? "Building a draft" : "Generate draft"}
+              </Button>
+            </div>
+          </form>
+          ) : null}
+          </section>
+
+        <section aria-labelledby="planner-templates-heading" className="space-y-6">
+          <div>
+            <h2 id="planner-templates-heading" className="font-brand text-xl font-semibold sm:text-2xl">
+              {configured ? "Or start from a template" : "Start from a template"}
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Pick a hand-written starting point. You review and edit everything before it is saved; nothing is written until you confirm.
+            </p>
           </div>
 
           {error ? (
@@ -356,42 +381,26 @@ export function PlannerWorkspace({
             </div>
           ) : null}
 
-          <div className="flex flex-wrap items-center gap-3">
-            <Button
-              type="submit"
-              disabled={generationDisabled}
-              title={
-                recovered
-                  ? "Resolve or discard the submitted draft first."
-                  : !configured
-                  ? "AI planning is switched off on this deployment. Load an example plan instead."
-                  : quota.remaining < 1
-                    ? "Daily limit reached."
-                    : undefined
-              }
-            >
-              {generating ? (
-                <LoaderCircle
-                  className="size-4 animate-spin"
-                  aria-hidden="true"
-                />
-              ) : (
-                <Sparkles className="size-4" aria-hidden="true" />
-              )}
-              {generating ? "Building a draft" : "Generate draft"}
-            </Button>
-            {!configured ? (
-              <Button
-                type="button"
-                variant="outline"
-                onClick={handleLoadExample}
-                disabled={saving || recovered}
-              >
-                Load an example plan
-              </Button>
-            ) : null}
-          </div>
-        </form>
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {PLAN_TEMPLATES.map((template) => (
+              <li key={template.id}>
+                <button
+                  type="button"
+                  onClick={() => handleChooseTemplate(template.id)}
+                  disabled={saving || recovered}
+                  className="flex h-full w-full flex-col items-start gap-1 rounded-2xl border border-border/70 bg-card/80 p-4 text-left transition-colors hover:border-primary/40 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <span className="font-medium">{template.label}</span>
+                  <span className="text-sm text-muted-foreground">{template.summary}</span>
+                  <span className="mt-1 text-xs text-muted-foreground">
+                    {template.horizonWeeks} {template.horizonWeeks === 1 ? "week" : "weeks"}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+        </div>
       ) : (
         <motion.div
           data-motion-reveal
@@ -405,9 +414,11 @@ export function PlannerWorkspace({
               <p className="font-brand text-xl font-semibold leading-none tracking-[-0.02em] sm:text-2xl">
                 {recovered
                   ? "Submitted draft · save status unknown"
-                  : isExample
-                    ? "Example plan · written by hand, not AI-generated · not saved"
-                    : "Draft plan · not saved"}
+                  : templateLabel
+                    ? `Template: ${templateLabel} · not saved`
+                    : aiDraft
+                      ? "AI draft · not saved"
+                      : "Draft plan · not saved"}
               </p>
               <p className="mt-0.5 text-xs text-muted-foreground">
                 {recovered ? "Retry the original confirmation to find out whether it was saved." : "Edit anything below. Only the final confirmation writes to the database."}
@@ -423,7 +434,8 @@ export function PlannerWorkspace({
                 try { sessionStorage.removeItem(storageKey); } catch { /* Ignore unavailable storage. */ }
                 confirmation.current = null;
                 setRecovered(false);
-                setIsExample(false);
+                setTemplateLabel(null);
+                setAiDraft(false);
                 setPlan(null);
                 setError(null);
               }}
@@ -755,7 +767,7 @@ export function PlannerWorkspace({
               <AlertDialogTrigger asChild>
                 <Button
                   type="button"
-                  disabled={saving || generating}
+                  disabled={saving}
                   className="rounded-full"
                 >
                   {saving ? (
@@ -790,7 +802,7 @@ export function PlannerWorkspace({
                       event.preventDefault();
                       void handleSave();
                     }}
-                    disabled={saving || generating}
+                    disabled={saving}
                   >
                     {saving ? (
                       <LoaderCircle

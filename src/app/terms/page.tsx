@@ -8,12 +8,12 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <LegalShell title="Terms of Service" updated="November 6, 2026">
+    <LegalShell title="Terms of Service" updated="December 1, 2026">
       <section>
         <h2>The service</h2>
         <p>
           Monolith is a project execution workspace: you describe a project,
-          plan it (optionally with an AI draft you review), execute it on a
+          plan it (from a template or an optional AI draft you review), execute it on a
           board, and read progress derived from your own records. The service
           is provided as-is while it is in public release.
         </p>
@@ -31,16 +31,17 @@ export default function TermsPage() {
         <ul>
           <li>Do not use the service to store unlawful or harmful content.</li>
           <li>Do not attempt to access another account&apos;s records or probe the platform&apos;s security controls.</li>
-          <li>Do not exceed the planner&apos;s published daily quota or attempt to bypass it.</li>
+          <li>Do not exceed the planner&apos;s published daily limit or attempt to bypass it.</li>
         </ul>
       </section>
       <section>
-        <h2>AI drafts</h2>
+        <h2>Templates and AI drafts</h2>
         <p>
-          Planner drafts are suggestions generated from your description.
-          Review them before confirming; nothing is written to your workspace
-          until you explicitly save a plan. Generated content may be wrong or
-          incomplete — you stay in charge of what ships.
+          Planner templates are hand-written starting points, and AI drafts
+          (when enabled) are generated from your description by a free model
+          that may be wrong or incomplete. Review and edit either before
+          confirming; nothing is written to your workspace until you
+          explicitly save a plan. You stay in charge of what ships.
         </p>
       </section>
       <section>

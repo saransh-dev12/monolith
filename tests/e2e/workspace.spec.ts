@@ -247,6 +247,7 @@ test.describe("planner", () => {
     await page.goto("/app/planner");
     await expect(page.getByRole("heading", { name: "Planner" })).toBeVisible();
 
+    // Without a configured provider key the endpoint refuses, and says so plainly.
     const unconfigured = await page.request.post("/api/planner/generate", {
       data: {
         idea: "A community running club site with routes and schedules.",
@@ -254,7 +255,7 @@ test.describe("planner", () => {
       },
       headers: { Origin: TEST_ORIGIN },
     });
-    expect([200, 503]).toContain(unconfigured.status());
+    expect(unconfigured.status()).toBe(503);
 
     const blocked = await page.request.post("/api/planner/confirm", {
       data: {

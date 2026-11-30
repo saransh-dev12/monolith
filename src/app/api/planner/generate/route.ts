@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import {
   generateModelPlan,
   isPlannerConfigured,
+  PlannerBusyError,
   PlannerConfigError,
   PlannerOutputError,
   PlannerProviderError,
@@ -21,6 +22,9 @@ import {
 import { todayIsoDate } from "@/lib/format";
 import { buildPlannerPreview } from "@/lib/planner/transform";
 import { plannerInputSchema } from "@/lib/validation/schemas";
+
+// Free-tier models can be slow; allow the platform to wait longer than its default.
+export const maxDuration = 60;
 
 export async function POST(request: NextRequest) {
   if (!hasValidOrigin(request)) {
@@ -46,7 +50,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         error:
-          "AI planning is switched off on this deployment. You can load an example plan instead.",
+          "AI planning is not available on this deployment. Choose a template instead.",
         code: "not_configured",
       },
       { status: 503 },
@@ -90,10 +94,21 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         {
           error:
-            "AI planning is switched off on this deployment. You can load an example plan instead.",
+            "AI planning is not available on this deployment. Choose a template instead.",
           code: "not_configured",
         },
         { status: 503 },
+      );
+    }
+
+    if (error instanceof PlannerBusyError) {
+      return NextResponse.json(
+        {
+          error:
+            "The free AI service is busy or out of requests for today. Choose a template instead, or try again later.",
+          code: "provider_busy",
+        },
+        { status: 429 },
       );
     }
 

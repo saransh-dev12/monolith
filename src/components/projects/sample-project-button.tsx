@@ -8,10 +8,10 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { apiRequest } from "@/lib/client/api";
 import { todayIsoDate } from "@/lib/format";
-import { buildExamplePlan } from "@/lib/planner/example-plan";
+import { buildTemplatePlan, PLAN_TEMPLATES } from "@/lib/planner/templates";
 
 /**
- * Saves the hand-written example plan as a real project so a new account can
+ * Saves the first hand-written plan template as a real project so a new account can
  * see a populated workspace in one click. It uses the same confirm endpoint
  * (and the same idempotency key) as the planner, so a double click or a retry
  * cannot create two projects.
@@ -29,7 +29,7 @@ export function SampleProjectButton() {
     const result = await apiRequest<{ projectId: string }>(
       "/api/planner/confirm",
       "POST",
-      { ...buildExamplePlan(todayIsoDate()), confirmationId: confirmationId.current },
+      { ...buildTemplatePlan(PLAN_TEMPLATES[0], todayIsoDate()), confirmationId: confirmationId.current },
     );
 
     if (!result.ok) {
