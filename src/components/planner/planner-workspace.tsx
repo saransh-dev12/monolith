@@ -32,6 +32,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { apiRequest } from "@/lib/client/api";
 import { addDaysIso, todayIsoDate } from "@/lib/format";
+import { buildExamplePlan } from "@/lib/planner/example-plan";
 import { plannerConfirmationSchema } from "@/lib/validation/schemas";
 import type {
   PlannerMilestone,
@@ -80,6 +81,7 @@ export function PlannerWorkspace({
   userId: string;
 }) {
   const [plan, setPlan] = useState<PlannerPreview | null>(null);
+  const [isExample, setIsExample] = useState(false);
   const [quota, setQuota] = useState<Quota>(initialQuota);
   const [generating, setGenerating] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -147,9 +149,17 @@ export function PlannerWorkspace({
       return;
     }
 
+    setIsExample(false);
     setPlan(result.data.plan);
     setQuota(result.data.quota);
     toast.success("Draft plan ready for review.");
+  }
+
+  function handleLoadExample() {
+    if (generating || saving || confirmation.current) return;
+    setError(null);
+    setIsExample(true);
+    setPlan(buildExamplePlan(todayIsoDate()));
   }
 
   async function handleSave() {
@@ -241,9 +251,10 @@ export function PlannerWorkspace({
             aria-hidden="true"
           />
           <div className="space-y-1">
-            <p className="font-medium">AI planning is not configured</p>
+            <p className="font-medium">AI planning is switched off on this deployment</p>
             <p className="text-muted-foreground">
-              Plan generation is unavailable until an administrator configures the AI provider.
+              Generating a plan from your own idea needs an AI provider, which is not set up
+              here. You can still load an example plan to try the review, edit and save steps.
             </p>
           </div>
         </div>
@@ -353,7 +364,7 @@ export function PlannerWorkspace({
                 recovered
                   ? "Resolve or discard the submitted draft first."
                   : !configured
-                  ? "Configure the OpenAI environment variables first."
+                  ? "AI planning is switched off on this deployment. Load an example plan instead."
                   : quota.remaining < 1
                     ? "Daily limit reached."
                     : undefined
@@ -369,6 +380,16 @@ export function PlannerWorkspace({
               )}
               {generating ? "Building a draft" : "Generate draft"}
             </Button>
+            {!configured ? (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleLoadExample}
+                disabled={saving || recovered}
+              >
+                Load an example plan
+              </Button>
+            ) : null}
           </div>
         </form>
       ) : (
@@ -382,7 +403,11 @@ export function PlannerWorkspace({
           <div className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-border/70 bg-card/80 px-5 py-4">
             <div>
               <p className="font-brand text-xl font-semibold leading-none tracking-[-0.02em] sm:text-2xl">
-                {recovered ? "Submitted draft · save status unknown" : "Draft plan · not saved"}
+                {recovered
+                  ? "Submitted draft · save status unknown"
+                  : isExample
+                    ? "Example plan · written by hand, not AI-generated · not saved"
+                    : "Draft plan · not saved"}
               </p>
               <p className="mt-0.5 text-xs text-muted-foreground">
                 {recovered ? "Retry the original confirmation to find out whether it was saved." : "Edit anything below. Only the final confirmation writes to the database."}
@@ -398,6 +423,7 @@ export function PlannerWorkspace({
                 try { sessionStorage.removeItem(storageKey); } catch { /* Ignore unavailable storage. */ }
                 confirmation.current = null;
                 setRecovered(false);
+                setIsExample(false);
                 setPlan(null);
                 setError(null);
               }}

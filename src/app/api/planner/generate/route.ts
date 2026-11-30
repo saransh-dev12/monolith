@@ -46,7 +46,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         error:
-          "AI planning is not configured on this deployment. Add OPENAI_API_KEY and OPENAI_MODEL on the server.",
+          "AI planning is switched off on this deployment. You can load an example plan instead.",
         code: "not_configured",
       },
       { status: 503 },
@@ -90,7 +90,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         {
           error:
-            "AI planning is not configured on this deployment. Add OPENAI_API_KEY and OPENAI_MODEL on the server.",
+            "AI planning is switched off on this deployment. You can load an example plan instead.",
           code: "not_configured",
         },
         { status: 503 },
