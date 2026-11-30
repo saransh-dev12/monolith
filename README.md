@@ -1,6 +1,6 @@
 # Monolith
 
-**A project execution workspace.** Describe an idea, get an AI-drafted plan you review and edit, run the work on a Kanban board, and read progress derived from your own records — never fabricated.
+**A project execution workspace.** Draft a plan from an idea (optional, free AI) or start from a template, review and edit it, run the work on a Kanban board, and read progress derived from your own records — never fabricated.
 
 **Live:** [monolith-navy.vercel.app](https://monolith-navy.vercel.app) · **Status:** V1 verification in progress. The live site may run an earlier commit; the current working tree has not been released or production-verified.
 
@@ -10,14 +10,14 @@
 - **Projects** — create, edit, archive/restore, delete; progress computed from completed work
 - **Tasks** — CRUD, priorities, due dates, overdue tracking; Kanban drag-and-drop with keyboard fallback and optimistic updates
 - **Milestones** — full lifecycle, rolled into project progress
-- **AI planner** — idea → structured draft (milestones + tasks) → edit → confirm; atomic save in one Postgres transaction; per-user daily quota; never writes before you confirm
+- **Planner** — hand-written templates always work; optional AI drafting (free models only, via an OpenAI-compatible endpoint such as OpenRouter) → review and edit milestones and tasks → confirm; atomic, idempotent save in one Postgres transaction; per-user daily limit; never writes before you confirm
 - **Command Center** — project execution, upcoming work and activity derived from the account’s records
 - **Security** — Row Level Security on every table, owner-scoped at the database level; Zod validation at every boundary; server-only secrets
 - **Craft** — Ember Obsidian styling, command palette, keyboard navigation and reduced-motion support
 
 ## Stack
 
-Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 + shadcn/ui · Supabase (Postgres + Auth) · Motion for React + GSAP · Three.js (landing journey) · dnd-kit · Zod · OpenAI SDK
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 + shadcn/ui · Supabase (Postgres + Auth) · Motion for React + GSAP · Three.js (landing journey) · dnd-kit · Zod
 
 Fonts: Fraunces (editorial display) · Syne (workspace) · Inter Tight (interface) · JetBrains Mono (metadata)
 
@@ -43,10 +43,12 @@ Open `localhost:3000` and sign in with the seed account `demo@monolith.local` / 
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | client | Publishable key (RLS enforces access) |
 | `NEXT_PUBLIC_SITE_URL` | client | Canonical origin for auth redirects |
 | `SUPABASE_SERVICE_ROLE_KEY` | **server** | Planner quota + account admin |
-| `OPENAI_API_KEY` / `OPENAI_MODEL` | **server** | AI plan generation (optional) |
-| `PLANNER_DAILY_LIMIT` | server | Daily generations per user (default 5) |
+| `PLANNER_AI_API_KEY` | **server** | Optional. Enables AI drafting; leave empty to use templates only |
+| `PLANNER_AI_MODEL` | server | Default `openrouter/free`. On OpenRouter only free models are accepted (a paid model disables AI instead of billing you) |
+| `PLANNER_AI_BASE_URL` | server | Default `https://openrouter.ai/api/v1` |
+| `PLANNER_DAILY_LIMIT` | server | Draft generations per user per day (default 5) |
 
-Without OpenAI keys, AI generation is switched off and the planner offers a clearly labelled, hand-written example plan instead. You can review, edit and save it exactly like a generated draft. Everything else works.
+Without `PLANNER_AI_API_KEY`, AI drafting is off and the planner offers its built-in templates, which work with no third-party service. With a free OpenRouter key, drafting is limited by the provider (about 50 requests per day on a free account); when that cap is hit or a call fails, the planner says so and templates remain available.
 
 ## Testing
 
@@ -56,14 +58,14 @@ supabase db reset && npm run test:db     # resets local database; never run agai
 npm run test:e2e
 ```
 
-The suites cover auth, CRUD, board persistence, user isolation, planner quota and atomicity, responsive behavior and automated accessibility checks. Coverage and historical reports do not establish release readiness: see the [evidence register](docs/V1_EVIDENCE_REGISTER.md) for results tied to a specific candidate and the [ship checklist](docs/v1-ship-checklist.md) for outstanding checks.
+The suites cover auth, CRUD, board persistence, user isolation, planner quota, provider fallback, save atomicity and idempotency, responsive behavior and automated accessibility checks. Coverage and historical reports do not establish release readiness: see the [evidence register](docs/V1_EVIDENCE_REGISTER.md) for results tied to a specific candidate and the [ship checklist](docs/v1-ship-checklist.md) for outstanding checks.
 
 ## Security model
 
 - RLS on every table; `anon` has zero application-table access; ownership can't be transferred (update policies check both existing and resulting rows)
 - Server actions derive identity from verified Supabase claims — client-supplied owner IDs are never trusted
-- Planner quota reserved atomically in Postgres; failed provider calls release it; model output validated against Zod before use
-- Service-role and OpenAI keys are intended for server-only use; verify the release bundle and deployment configuration before release
+- Planner quota reserved atomically in Postgres; failed provider calls release it; model output is validated against Zod before use, with one retry; a free-model guard refuses paid OpenRouter models; saves are one idempotent Postgres transaction
+- Service-role and AI provider keys are intended for server-only use; verify the release bundle and deployment configuration before release
 
 Known limitation: overdue checks compare date-only values against UTC — timezone-aware rules are out of v1 scope.
 
@@ -83,7 +85,7 @@ Uptime monitoring: point a monitor at `GET /api/health`. It returns `200` only w
 src/
   app/            # public + (workspace) routes, API handlers, auth callback
   components/     # ui, shell, dashboard, board, planner, projects, motion, 3D
-  lib/            # auth, data, planner, ai, supabase clients, motion tokens
+  lib/            # auth, data, planner, supabase clients, motion tokens
   proxy.ts        # session refresh + route protection
 supabase/         # migrations, tests (pgTAP), seed (local only)
 tests/e2e/        # Playwright: workspace, responsive, a11y, production smoke
