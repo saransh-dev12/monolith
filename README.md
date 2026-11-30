@@ -44,7 +44,7 @@ Open `localhost:3000` and sign in with the seed account `demo@monolith.local` / 
 | `NEXT_PUBLIC_SITE_URL` | client | Canonical origin for auth redirects |
 | `SUPABASE_SERVICE_ROLE_KEY` | **server** | Planner quota + account admin |
 | `PLANNER_AI_API_KEY` | **server** | Optional. Enables AI drafting; leave empty to use templates only |
-| `PLANNER_AI_MODEL` | server | Default `openrouter/free`. On OpenRouter only free models are accepted (a paid model disables AI instead of billing you) |
+| `PLANNER_AI_MODEL` | server | Optional comma-separated model ids, tried in order (max 3 requests per generation). Empty uses a built-in free list. On OpenRouter only free models are kept; paid ones are ignored |
 | `PLANNER_AI_BASE_URL` | server | Default `https://openrouter.ai/api/v1` |
 | `PLANNER_DAILY_LIMIT` | server | Draft generations per user per day (default 5) |
 

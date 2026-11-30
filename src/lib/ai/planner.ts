@@ -16,14 +16,21 @@ import type { PlannerInput } from "@/lib/validation/schemas";
  *
  * Settings (all server-only):
  *   PLANNER_AI_API_KEY   required to enable generation
- *   PLANNER_AI_MODEL     default "openrouter/free"; on OpenRouter only free models are allowed
+ *   PLANNER_AI_MODEL     comma-separated model ids tried in order (default: a short
+ *                        list of free models); on OpenRouter only free models are kept
  *   PLANNER_AI_BASE_URL  default "https://openrouter.ai/api/v1"
  */
 
 const DEFAULT_BASE_URL = "https://openrouter.ai/api/v1";
-const DEFAULT_MODEL = "openrouter/free";
-const REQUEST_TIMEOUT_MS = 40_000;
-const MAX_ATTEMPTS = 2;
+// Free models come and go and vary in reliability, so several are tried in order.
+// These were checked against the planner prompt and schema on 2026-12-01.
+const DEFAULT_MODELS = [
+  "particle-ai/particle-1:free",
+  "nvidia/nemotron-3.5-super-vl:free",
+  "openrouter/free",
+];
+const REQUEST_TIMEOUT_MS = 25_000;
+const MAX_ATTEMPTS = 3;
 
 export class PlannerConfigError extends Error {
   constructor() {
@@ -68,10 +75,17 @@ export function isFreeModel(model: string, baseUrl: string): boolean {
 function readConfig() {
   const apiKey = process.env.PLANNER_AI_API_KEY?.trim();
   if (!apiKey || apiKey === "placeholder") return null;
-  const model = process.env.PLANNER_AI_MODEL?.trim() || DEFAULT_MODEL;
   const baseUrl = (process.env.PLANNER_AI_BASE_URL?.trim() || DEFAULT_BASE_URL).replace(/\/+$/, "");
-  if (!isFreeModel(model, baseUrl)) return null;
-  return { apiKey, model, baseUrl };
+  const requested = (process.env.PLANNER_AI_MODEL ?? "")
+    .split(",")
+    .map((model) => model.trim())
+    .filter(Boolean);
+  // Paid models are dropped, never called. If nothing free is left, AI is off.
+  const models = (requested.length > 0 ? requested : DEFAULT_MODELS).filter((model) =>
+    isFreeModel(model, baseUrl),
+  );
+  if (models.length === 0) return null;
+  return { apiKey, models, baseUrl };
 }
 
 export function isPlannerConfigured(): boolean {
@@ -114,8 +128,8 @@ export function extractJsonObject(text: string): unknown {
 
 async function requestCompletion(
   config: NonNullable<ReturnType<typeof readConfig>>,
+  model: string,
   input: PlannerInput,
-  structured: boolean,
 ): Promise<string> {
   let response: Response;
   try {
@@ -129,25 +143,21 @@ async function requestCompletion(
         "X-Title": "Monolith",
       },
       body: JSON.stringify({
-        model: config.model,
+        model,
         messages: [
           { role: "system", content: INSTRUCTIONS },
           { role: "user", content: buildPrompt(input) },
         ],
         temperature: 0.4,
         max_tokens: 2000,
-        ...(structured
-          ? {
-              response_format: {
-                type: "json_schema",
-                json_schema: {
-                  name: "monolith_project_plan",
-                  strict: true,
-                  schema: planTemplateJsonSchema,
-                },
-              },
-            }
-          : {}),
+        response_format: {
+          type: "json_schema",
+          json_schema: {
+            name: "monolith_project_plan",
+            strict: true,
+            schema: planTemplateJsonSchema,
+          },
+        },
       }),
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
@@ -155,7 +165,13 @@ async function requestCompletion(
     throw new PlannerProviderError();
   }
 
-  if (response.status === 429) throw new PlannerBusyError();
+  if (response.status === 429) {
+    // A daily account cap means every model will refuse, so stop. A single
+    // model being rate limited upstream is just a reason to try the next one.
+    const text = await response.text().catch(() => "");
+    if (/per-day|daily/i.test(text)) throw new PlannerBusyError();
+    throw new PlannerProviderError();
+  }
   if (!response.ok) throw new PlannerProviderError();
 
   let body: { choices?: { message?: { content?: unknown } }[] };
@@ -178,11 +194,9 @@ export async function generateModelPlan(input: PlannerInput): Promise<PlanTempla
 
   let lastError: Error = new PlannerOutputError();
 
-  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
+  for (const model of config.models.slice(0, MAX_ATTEMPTS)) {
     try {
-      // Some free models reject or ignore strict schemas, so the retry asks for
-      // plain JSON; the schema is also in the instructions and is checked below.
-      const content = await requestCompletion(config, input, attempt === 0);
+      const content = await requestCompletion(config, model, input);
       const parsed = planTemplateSchema.safeParse(extractJsonObject(content));
       if (parsed.success) return parsed.data;
       lastError = new PlannerOutputError();

@@ -49,6 +49,10 @@ function configure(model?: string) {
   if (model) vi.stubEnv("PLANNER_AI_MODEL", model);
 }
 
+function bodyOf(call: unknown[]) {
+  return JSON.parse(String((call[1] as RequestInit).body));
+}
+
 describe("free-model guard", () => {
   it("allows only free models on OpenRouter", () => {
     const base = "https://openrouter.ai/api/v1";
@@ -58,13 +62,22 @@ describe("free-model guard", () => {
     expect(isFreeModel("anthropic/claude-sonnet", base)).toBe(false);
   });
 
-  it("treats a paid OpenRouter model as not configured and never calls it", async () => {
-    configure("openai/gpt-4.1");
+  it("treats a list of only paid models as not configured and never calls them", async () => {
+    configure("openai/gpt-4.1,anthropic/claude-sonnet");
     expect(isPlannerConfigured()).toBe(false);
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
     await expect(generateModelPlan(input)).rejects.toBeInstanceOf(PlannerConfigError);
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("drops a paid model from a mixed list and still uses the free ones", async () => {
+    configure("openai/gpt-4.1,vendor/some-model:free");
+    const fetchMock = vi.fn().mockImplementation(async () => completion(JSON.stringify(validPlan)));
+    vi.stubGlobal("fetch", fetchMock);
+    await generateModelPlan(input);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(bodyOf(fetchMock.mock.calls[0]).model).toBe("vendor/some-model:free");
   });
 });
 
@@ -75,16 +88,15 @@ describe("configuration", () => {
     expect(isPlannerConfigured()).toBe(false);
   });
 
-  it("is on with a key and defaults to the free router", async () => {
+  it("is on with a key, calls the default OpenRouter endpoint, and starts with a free model", async () => {
     configure();
     expect(isPlannerConfigured()).toBe(true);
-    const fetchMock = vi.fn().mockResolvedValue(completion(JSON.stringify(validPlan)));
+    const fetchMock = vi.fn().mockImplementation(async () => completion(JSON.stringify(validPlan)));
     vi.stubGlobal("fetch", fetchMock);
     await generateModelPlan(input);
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toBe("https://openrouter.ai/api/v1/chat/completions");
-    const body = JSON.parse(String(init.body));
-    expect(body.model).toBe("openrouter/free");
+    expect(bodyOf(fetchMock.mock.calls[0]).model.endsWith(":free")).toBe(true);
     expect((init.headers as Record<string, string>).Authorization).toBe("Bearer test-key");
   });
 });
@@ -92,7 +104,7 @@ describe("configuration", () => {
 describe("generateModelPlan", () => {
   it("returns a validated plan", async () => {
     configure();
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(completion(JSON.stringify(validPlan))));
+    vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => completion(JSON.stringify(validPlan))));
     await expect(generateModelPlan(input)).resolves.toMatchObject({ projectName: "Club events site" });
   });
 
@@ -100,45 +112,67 @@ describe("generateModelPlan", () => {
     configure();
     vi.stubGlobal(
       "fetch",
-      vi.fn().mockResolvedValue(completion("Here you go:\n```json\n" + JSON.stringify(validPlan) + "\n```")),
+      vi.fn().mockImplementation(async () => completion("Here you go:\n```json\n" + JSON.stringify(validPlan) + "\n```")),
     );
     await expect(generateModelPlan(input)).resolves.toMatchObject({ projectName: "Club events site" });
   });
 
-  it("retries once without a strict schema when the first reply is unusable", async () => {
-    configure();
+  it("falls back to the next model when the first returns unusable output", async () => {
+    configure("model-a:free,model-b:free");
     const fetchMock = vi
       .fn()
-      .mockResolvedValueOnce(completion("not json at all"))
-      .mockResolvedValueOnce(completion(JSON.stringify(validPlan)));
+      .mockImplementationOnce(async () => completion("not json at all"))
+      .mockImplementationOnce(async () => completion(JSON.stringify(validPlan)));
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(generateModelPlan(input)).resolves.toMatchObject({ projectName: "Club events site" });
+    expect(bodyOf(fetchMock.mock.calls[0]).model).toBe("model-a:free");
+    expect(bodyOf(fetchMock.mock.calls[1]).model).toBe("model-b:free");
+  });
+
+  it("falls back when a model is rate limited upstream", async () => {
+    configure("model-a:free,model-b:free");
+    const fetchMock = vi
+      .fn()
+      .mockImplementationOnce(async () =>
+        new Response(JSON.stringify({ error: { message: "model-a:free is temporarily rate-limited upstream" } }), { status: 429 }),
+      )
+      .mockImplementationOnce(async () => completion(JSON.stringify(validPlan)));
     vi.stubGlobal("fetch", fetchMock);
     await expect(generateModelPlan(input)).resolves.toMatchObject({ projectName: "Club events site" });
     expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(JSON.parse(String((fetchMock.mock.calls[0][1] as RequestInit).body)).response_format).toBeDefined();
-    expect(JSON.parse(String((fetchMock.mock.calls[1][1] as RequestInit).body)).response_format).toBeUndefined();
   });
 
-  it("fails with an output error when both attempts are invalid", async () => {
-    configure();
+  it("stops immediately on a daily account cap instead of trying every model", async () => {
+    configure("model-a:free,model-b:free,model-c:free");
+    const fetchMock = vi.fn().mockImplementation(async () =>
+      new Response(JSON.stringify({ error: { message: "Rate limit exceeded: free-models-per-day" } }), { status: 429 }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(generateModelPlan(input)).rejects.toBeInstanceOf(PlannerBusyError);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("never makes more than three requests per generation", async () => {
+    configure("a:free,b:free,c:free,d:free,e:free");
+    const fetchMock = vi.fn().mockImplementation(async () => completion("nope"));
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(generateModelPlan(input)).rejects.toBeInstanceOf(PlannerOutputError);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it("fails with an output error when every model returns an invalid plan", async () => {
+    configure("a:free,b:free");
     const fetchMock = vi.fn().mockImplementation(async () => completion(JSON.stringify({ projectName: "x" })));
     vi.stubGlobal("fetch", fetchMock);
     await expect(generateModelPlan(input)).rejects.toBeInstanceOf(PlannerOutputError);
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
-  it("reports a rate limit immediately without retrying", async () => {
-    configure();
-    const fetchMock = vi.fn().mockResolvedValue(new Response("{}", { status: 429 }));
-    vi.stubGlobal("fetch", fetchMock);
-    await expect(generateModelPlan(input)).rejects.toBeInstanceOf(PlannerBusyError);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-  });
-
   it.each([
     ["an HTTP error", () => Promise.resolve(new Response("{}", { status: 500 }))],
     ["a network failure", () => Promise.reject(new Error("network"))],
   ])("maps %s to a provider error", async (_name, impl) => {
-    configure();
+    configure("a:free");
     vi.stubGlobal("fetch", vi.fn().mockImplementation(impl));
     await expect(generateModelPlan(input)).rejects.toBeInstanceOf(PlannerProviderError);
   });
