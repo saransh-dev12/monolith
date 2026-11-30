@@ -1,0 +1,40 @@
+[WebServer] (node:94591) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:94592) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:94605) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 14 tests using 1 worker
+
+(node:94617) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:94678) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:94679) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [chromium] › tests/e2e/board-status-consistency.spec.ts:84:5 › status selection after dragging updates the visible column and survives reload (3.7s)
+[WebServer] (node:94695) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   2 [chromium] › tests/e2e/board-status-consistency.spec.ts:104:5 › both status controls are disabled while a drag update is pending (2.1s)
+[WebServer] (node:94709) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   3 [chromium] › tests/e2e/board-status-consistency.spec.ts:130:5 › a failed status change restores the last successful position (1.9s)
+[WebServer] (node:94716) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   4 [chromium] › tests/e2e/board-status-consistency.spec.ts:157:5 › failed move does not mask a later server update (1.6s)
+  ✓   5 [chromium] › tests/e2e/dashboard.spec.ts:4:5 › dashboard aligns work markers and keeps focus ahead of milestones on tablet (1.0s)
+  ✓   6 [chromium] › tests/e2e/dashboard.spec.ts:30:5 › canvas task selection exposes its real context and can be closed by keyboard (1.0s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled
+  ✓   7 [chromium] › tests/e2e/dashboard.spec.ts:49:5 › workspace navigation remains usable with reduced motion (3.2s)
+  ✓   8 [chromium] › tests/e2e/dashboard.spec.ts:77:5 › a new active project without milestones remains useful (1.0s)
+  ✓   9 [chromium] › tests/e2e/dashboard.spec.ts:133:5 › milestone selection shows the selected project milestone (1.6s)
+  ✓  10 [chromium] › tests/e2e/dashboard.spec.ts:223:5 › workspace buttons show Skiper feedback and respect reduced motion (2.1s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/shell/workspace-navigation.tsx:35:35)
+  ✓  11 [chromium] › tests/e2e/execution-canvas.spec.ts:25:5 › execution canvas follows the selected project's real milestones and progress (1.3s)
+  ✓  12 [chromium] › tests/e2e/execution-canvas.spec.ts:79:5 › a new account has an honest empty workspace and a project creation action (1.5s)
+  ✓  13 [chromium] › tests/e2e/password-recovery.spec.ts:5:5 › recovery pages remain usable on a narrow screen without a session (841ms)
+  ✓  14 [chromium] › tests/e2e/password-recovery.spec.ts:20:5 › a recovery email lets a user set a new password (1.1s)
+
+  14 passed (26.5s)

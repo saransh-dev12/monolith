@@ -23,7 +23,7 @@ V1 can ship when all applicable release gates below pass. Mark an item N/A only 
 ## 2. Core workflow
 
 - [ ] Sign up, confirm email when required, sign in, refresh a session, sign out, and verify protected routes and safe redirects.
-- [ ] Decide whether password recovery is required for launch; if included, configure email delivery and verify the complete reset flow. Record any accepted limitation.
+- [ ] Password recovery is required for V1. The local flow has been exercised; configure production email delivery and redirects and verify the complete production flow before marking this gate complete. The default PKCE link must be opened in the requesting browser.
 - [ ] Create, edit, archive, restore, and delete a project; verify related data and navigation update correctly.
 - [ ] Create, edit, complete, and delete tasks and milestones; check priority, due date, overdue state, counts, and project progress.
 - [ ] Move tasks on the board by pointer and keyboard/status control; reload and verify persistence.

@@ -1,9 +1,11 @@
 # v1.0 feature matrix
 
-> Historical assessment: the statuses and counts below describe earlier verification, not the current working tree or a release candidate. Reassess against the [ship checklist](v1-ship-checklist.md) and [evidence register](V1_EVIDENCE_REGISTER.md) before sign-off. Password recovery currently has no request/reset UI; SMTP configuration alone does not implement it. The live AI provider and current production configuration remain unverified.
+> Historical assessment: the statuses and counts below describe earlier verification, not the current working tree or a release candidate. Reassess against the [ship checklist](v1-ship-checklist.md) and [evidence register](V1_EVIDENCE_REGISTER.md) before sign-off. Password recovery is included in V1 and implemented in the local working tree; production email delivery, redirects and the live flow remain unverified. The live AI provider and current production configuration remain unverified.
 
 Statuses: PASS (implemented and verified) · FAIL · BLOCKED (needs external
 credentials/access) · NOT STARTED · DEFERRED (intentionally excluded).
+
+V1 is for individuals directing projects from an idea to completed work. It combines a reviewed AI-generated plan with projects, milestones, tasks, a board and progress derived from stored records. Password recovery is part of the intended V1 account lifecycle. Team collaboration, autonomous agents, billing and predictive scheduling remain outside V1. The AI planner is an assisted drafting tool: users review a plan before saving it, and live provider availability must be verified separately.
 
 Verification evidence sources: Playwright (local 25/25, production smoke 3/3),
 Vitest 40/40, pgTAP 36/36, axe WCAG 2.2 AA audit (4/4 suites), Lighthouse
@@ -14,7 +16,7 @@ Vitest 40/40, pgTAP 36/36, axe WCAG 2.2 AA audit (4/4 suites), Lighthouse
 | Marketing landing — Ember Obsidian v2 + 3D monolith journey | PASS | e2e + visual review at 7 viewports |
 | Sign-up / sign-in / sign-out / session refresh | PASS | e2e + production smoke |
 | Protected `/app` routes, session cookies (httpOnly, chunked) | PASS | e2e + proxy tests |
-| Password recovery / reset | NOT IMPLEMENTED | No recovery request/reset UI; launch scope and email configuration require a product decision and end-to-end verification |
+| Password recovery / reset | IN PROGRESS | Local request/reset flow implemented and exercised with a disposable local account; production email delivery, redirect configuration and verification remain open. Open the default PKCE link in the browser that requested it. |
 | Project create / edit / archive / restore / delete | PASS | e2e + pgTAP |
 | Task CRUD, priorities, due dates, overdue derivation | PASS | e2e + pgTAP |
 | Kanban drag-and-drop + accessible status fallback | PASS | e2e drag + status-select tests |

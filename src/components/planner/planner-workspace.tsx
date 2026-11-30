@@ -31,6 +31,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { apiRequest } from "@/lib/client/api";
+import { quotaFromError } from "@/lib/client/planner-quota";
 import { addDaysIso, todayIsoDate } from "@/lib/format";
 import { plannerConfirmationSchema } from "@/lib/validation/schemas";
 import type {
@@ -143,6 +144,8 @@ export function PlannerWorkspace({
     setGenerating(false);
 
     if (!result.ok) {
+      const currentQuota = quotaFromError(result.status, result.details);
+      if (currentQuota) setQuota(currentQuota);
       setError(result.message);
       return;
     }

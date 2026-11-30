@@ -1,3 +1,5 @@
+> Historical report: the results below apply only to the named earlier commit and deployment. Password recovery now exists in the local working tree; production email delivery and recovery remain unverified. See [current evidence](V1_EVIDENCE_REGISTER.md).
+
 # v1.0 QA report
 
 All results below are from executed runs on release-candidate commit

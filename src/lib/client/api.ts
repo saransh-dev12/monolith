@@ -7,7 +7,7 @@ type ApiEnvelope = {
 
 export type ApiResult<T> =
   | { ok: true; data: T }
-  | { ok: false; message: string; fields?: ApiFieldError[]; status?: number };
+  | { ok: false; message: string; fields?: ApiFieldError[]; status?: number; details?: unknown };
 
 export async function apiRequest<T>(
   url: string,
@@ -40,6 +40,7 @@ export async function apiRequest<T>(
       message: payload?.error ?? "The request could not be completed.",
       fields: payload?.fields,
       status: response.status,
+      details: payload,
     };
   }
 

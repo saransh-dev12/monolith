@@ -26,7 +26,7 @@ export function MilestonePath({
 
   return (
     <div className="mt-5">
-      <div className="relative grid gap-1 sm:grid-cols-2 xl:grid-cols-3">
+      <div className={`relative grid gap-1 ${milestones.length === 1 ? "sm:grid-cols-1" : milestones.length === 2 ? "sm:grid-cols-2" : "sm:grid-cols-3"}`}>
         {milestones.map((item) => {
           const active = item.id === selected.id;
           return (

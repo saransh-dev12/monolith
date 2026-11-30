@@ -1,0 +1,10 @@
+Connecting to local database...
+psql:/Users/saranshpandey/.t3/projects/monolith/monolith-app/supabase/tests/rls.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/saranshpandey/.t3/projects/monolith/monolith-app/supabase/tests/rls.test.sql ........ ok
+psql:/Users/saranshpandey/.t3/projects/monolith/monolith-app/supabase/tests/dashboard.test.sql:2: NOTICE:  extension "pgtap" already exists, skipping
+/Users/saranshpandey/.t3/projects/monolith/monolith-app/supabase/tests/dashboard.test.sql .. ok
+All tests successful.
+Files=2, Tests=33,  0 wallclock secs ( 0.00 usr +  0.01 sys =  0.01 CPU)
+Result: PASS
+A new version of Supabase CLI is available: v3.4.0 (currently installed v2.121.0)
+We recommend updating regularly for new features and bug fixes: https://supabase.com/docs/guides/cli/getting-started#updating-the-supabase-cli

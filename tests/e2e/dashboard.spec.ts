@@ -1,6 +1,32 @@
 import { createClient } from "@supabase/supabase-js";
 import { expect, test } from "@playwright/test";
 
+test("dashboard aligns work markers and keeps focus ahead of milestones on tablet", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.goto("/login");
+  await page.getByLabel("Email").fill("demo@monolith.local");
+  await page.getByLabel("Password", { exact: true }).fill("monolith-demo");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.waitForURL("**/app");
+  const items = page.getByRole("region", { name: "Other open project work" }).getByRole("button");
+  await expect(items.first()).toBeVisible();
+  if (await items.count() > 1) {
+    const first = await items.nth(0).boundingBox();
+    const second = await items.nth(1).boundingBox();
+    expect(Math.abs(first!.y - second!.y)).toBeLessThanOrEqual(1);
+    expect(Math.abs(first!.height - second!.height)).toBeLessThanOrEqual(1);
+  }
+  await page.setViewportSize({ width: 768, height: 1024 });
+  const focus = await page.getByRole("heading", { name: "Next action" }).boundingBox();
+  const milestones = await page.getByRole("heading", { name: "Milestones", exact: true }).boundingBox();
+  expect(focus!.y).toBeLessThan(milestones!.y);
+  const headingPanel = await page.locator(".command-canvas-heading").boundingBox();
+  const milestonePanel = await page.locator(".command-canvas-milestones").boundingBox();
+  expect(Math.abs(headingPanel!.x - milestonePanel!.x)).toBeLessThanOrEqual(1);
+  expect(Math.abs(headingPanel!.width - milestonePanel!.width)).toBeLessThanOrEqual(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(768);
+});
+
 test("canvas task selection exposes its real context and can be closed by keyboard", async ({ page }) => {
   await page.goto("/login");
   await page.getByLabel("Email").fill("demo@monolith.local");

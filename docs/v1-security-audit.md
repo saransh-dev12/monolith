@@ -1,3 +1,5 @@
+> Historical audit only: the findings below describe an earlier release candidate and are not verification of the current deployment or working tree. A Supabase access token was later exposed in conversation; its revocation has not been independently verified. Production isolation, backup restoration and the current recovery flow remain unverified. See [current evidence](V1_EVIDENCE_REGISTER.md).
+
 # v1.0 security audit
 
 Scope: repository `main` at release-candidate commit, production deployment
@@ -24,9 +26,7 @@ Scope: repository `main` at release-candidate commit, production deployment
   never accepts an identity from the request body.
 - Duplicate email, invalid credentials, and unconfirmed-email paths return
   mapped, non-leaky messages.
-- Email auto-confirm is enabled (product decision, documented); password
-  reset requires SMTP and is currently unavailable — accounts are password
-  + email only.
+- The earlier audit recorded email auto-confirm. Current production email and recovery settings must be rechecked; a recovery flow now exists in the local working tree.
 
 ## Secrets — PASS
 
@@ -36,8 +36,7 @@ Scope: repository `main` at release-candidate commit, production deployment
 - `SUPABASE_SERVICE_ROLE_KEY` (legacy service_role JWT) and
   `OPENAI_API_KEY` are server-only, read via `process.env` in
   `server-only` modules.
-- Personal access tokens exist only in the local CLI session and were never
-  committed. `.gitignore` covers `.env*` and `.vercel`.
+- A personal access token was later exposed in conversation. Revocation has been requested but not independently verified. `.gitignore` covers `.env*` and `.vercel`; current repository and bundle secret checks remain open.
 
 ## Input handling and API — PASS
 

@@ -130,12 +130,13 @@ export default async function DashboardPage(props: PageProps<"/app">) {
   return (
     <CommandMotion>
       <div className="command-reference-shell">
+        {searchParams.signOutFailed === "1" && <p role="alert" className="mb-4 rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-foreground">Sign-out could not be completed. Please try again.</p>}
         <header className="command-reference-header">
           <div>
             <p className="text-xs text-muted-foreground">{date} · {user.displayName}&apos;s workspace</p>
             <h1 className="mt-1 font-brand text-xl font-semibold">Command Center</h1>
           </div>
-          <span className="text-xs text-muted-foreground">{metrics.activeProjects} active {metrics.activeProjects === 1 ? "project" : "projects"}</span>
+          <span className="shrink-0 whitespace-nowrap text-xs text-muted-foreground">{metrics.activeProjects} active {metrics.activeProjects === 1 ? "project" : "projects"}</span>
         </header>
 
         {projects.length === 0 ? (
@@ -152,7 +153,7 @@ export default async function DashboardPage(props: PageProps<"/app">) {
                   <h2 id="featured-heading" className="text-xs font-medium text-muted-foreground">Project in focus</h2>
                   {featured ? (
                     <>
-                      <h3 className="mt-2 max-w-xl font-workspace-editorial text-4xl leading-tight sm:text-6xl">
+                      <h3 className="mt-2 max-w-xl font-workspace-editorial text-4xl leading-tight [overflow-wrap:anywhere] sm:text-6xl">
                         <Link href={`/app/projects/${featured.id}`} className="transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">{featured.name}</Link>
                       </h3>
                       <p className="mt-2 max-w-lg text-sm leading-6 text-muted-foreground">{featured.description || "Add an objective to give this project a clear direction."}</p>

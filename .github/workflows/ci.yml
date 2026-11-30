@@ -42,7 +42,7 @@ jobs:
           cache: npm
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 2.121.0
       - run: npm ci
       - name: Exercise a lower API row cap
         run: sed -i 's/^max_rows = 1000$/max_rows = 200/' supabase/config.toml
@@ -53,6 +53,9 @@ jobs:
           echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$(supabase status -o json | jq -r .PUBLISHABLE_KEY)" >> .env.local
           echo "NEXT_PUBLIC_SITE_URL=http://localhost:3000" >> .env.local
           echo "SUPABASE_SERVICE_ROLE_KEY=$(supabase status -o json | jq -r .SERVICE_ROLE_KEY)" >> .env.local
+          echo "NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321" >> "$GITHUB_ENV"
+          echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$(supabase status -o json | jq -r .PUBLISHABLE_KEY)" >> "$GITHUB_ENV"
+          echo "SUPABASE_SERVICE_ROLE_KEY=$(supabase status -o json | jq -r .SERVICE_ROLE_KEY)" >> "$GITHUB_ENV"
           echo "OPENAI_API_KEY=placeholder" >> .env.local
           echo "OPENAI_MODEL=placeholder" >> .env.local
           echo "PLANNER_DAILY_LIMIT=5" >> .env.local
@@ -65,5 +68,7 @@ jobs:
         if: failure()
         with:
           name: playwright-report
-          path: playwright-report
+          path: |
+            playwright-report
+            test-results
           retention-days: 7

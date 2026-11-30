@@ -12,7 +12,7 @@ Snapshot: 2026-11-27; base commit `18c5549bb0d5c383ca2eb2eb502dbe09a199180f` wit
 - **IN PROGRESS — duplicate planner confirmation.** Keyed confirmations are transactional and tested locally; recovery across reloads retains the key in same-tab session storage. Legacy unkeyed calls, cleared storage and cross-device retries remain limitations; production migration and compatibility rollout remain unverified. `src/app/api/planner/confirm/route.ts`, `src/lib/data/planner.ts`, planner SQL.
 - **IN PROGRESS — safe production smoke harness.** Opt-in guards and local disposable-account cleanup have been exercised; production use requires explicit approval, verified target and disposable accounts. `tests/e2e/production-smoke.spec.ts`.
 - **NOT ASSESSED — live AI and production configuration.** Real-provider planner generation, reviewed confirmation, quota behavior, production RLS, mail and auth configuration need separate evidence.
-- **NOT ASSESSED — password recovery decision.** Current source lacks a recovery request/reset UI; previous documentation incorrectly suggests SMTP alone is sufficient. Decide whether to implement or explicitly exclude it.
+- **IN PROGRESS — password recovery.** V1 includes recovery. A local request/reset flow and disposable-account browser test exist; configure and verify production email and redirects before release. The default PKCE link must be opened in the requesting browser.
 - **IN PROGRESS — responsive 320px regression.** The execution scene has overflowing descendants in the browser sweep; a candidate grid sizing fix needs isolated verification.
 - **IN PROGRESS — health probe accuracy.** The Auth-only probe now reports database status as unverified; a genuine database readiness probe and monitoring compatibility remain to be assessed.
 - **NOT ASSESSED — dashboard information semantics.** Next action is global even when another project is selected; overview/timeline and focus use different active-project scopes. Clarify scope and verify with multiple/completed projects. Do not infer dependencies.
@@ -32,6 +32,9 @@ Autonomous agents, advanced dependency or critical-path engines, adaptive replan
 ## Integrated candidate updates
 
 - **IN PROGRESS — health probe accuracy:** auth-only probe now reports `database: unverified` rather than claiming database health; three targeted tests pass. This is a response-semantics change requiring monitoring compatibility review. A genuine database readiness probe remains a release decision.
+- **IN PROGRESS — planner reliability:** the local working tree rejects generated task and milestone dates outside the requested horizon and refreshes the displayed quota on an authenticated quota-exhausted response. Route tests cover authorization, quota exhaustion and release after provider/output failure. Real provider behavior remains unverified.
+- **IN PROGRESS — release evidence:** PR #21 was merged and deployed, but the recovery and planner changes are uncommitted and are not on production. Full backup restoration, live provider, production isolation, recovery email delivery, and user approval of the design remain open. A previously exposed personal access token's revocation has not been independently verified.
+- **BLOCKED — production AI configuration:** on 2026-11-30 UTC, a read-only Vercel production environment listing for `monolith` did not list `OPENAI_API_KEY` or `OPENAI_MODEL`, both required by `isPlannerConfigured`. Values and provider billing/access were not inspected. Production configuration changes require explicit approval; live generation is not verified.
 
 ## Verification update — 2026-11-27
 

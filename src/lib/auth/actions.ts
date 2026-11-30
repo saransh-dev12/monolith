@@ -120,9 +120,53 @@ export async function signUpAction(
 }
 
 export async function signOutAction() {
-  const supabase = await createClient();
-  await supabase.auth.signOut();
+  let failed = false;
+  try {
+    const supabase = await createClient();
+    const { error } = await supabase.auth.signOut();
+    failed = Boolean(error);
+  } catch {
+    failed = true;
+  }
+  if (failed) redirect("/app?signOutFailed=1");
   redirect("/login");
+}
+
+export async function requestPasswordResetAction(_state: AuthState, formData: FormData): Promise<AuthState> {
+  const email = emailSchema.safeParse(formData.get("email"));
+  if (!email.success) return { error: email.error.issues[0]?.message };
+  try {
+    const supabase = await createClient();
+    const { error } = await supabase.auth.resetPasswordForEmail(email.data, {
+      redirectTo: `${getSiteUrl()}/auth/callback?next=/reset-password`,
+    });
+    if (error) return { error: "Unable to send the link right now. Please try again later." };
+    return { message: "If an account exists for that email, a reset link is on its way." };
+  } catch {
+    return { error: "Unable to send the link right now. Please try again later." };
+  }
+}
+
+export async function updatePasswordAction(_state: AuthState, formData: FormData): Promise<AuthState> {
+  const password = passwordSchema.safeParse(formData.get("password"));
+  if (!password.success) return { error: password.error.issues[0]?.message };
+  if (password.data !== formData.get("confirmPassword")) return { error: "Passwords do not match." };
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase.auth.getUser();
+    if (error || !data.user) return { error: "Your reset link has expired. Request another link." };
+    const { error: updateError } = await supabase.auth.updateUser({ password: password.data });
+    if (updateError) return { error: "Unable to update your password. Request a new link and try again." };
+    try {
+      const { error: signOutError } = await supabase.auth.signOut();
+      if (signOutError) return { message: "Your password was updated, but sign-out failed. Please sign out manually." };
+    } catch {
+      return { message: "Your password was updated, but sign-out failed. Please sign out manually." };
+    }
+  } catch {
+    return { error: "Unable to update your password. Please try again later." };
+  }
+  redirect("/login?passwordReset=1");
 }
 
 export async function deleteAccountAction() {

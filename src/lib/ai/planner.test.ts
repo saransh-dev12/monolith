@@ -102,6 +102,16 @@ describe("generateModelPlan", () => {
     );
   });
 
+  it("accepts dates at the planning horizon and rejects dates beyond it", async () => {
+    const boundary = { ...validPlan, milestones: validPlan.milestones.map((item) => ({ ...item, targetOffsetDays: 28 })), tasks: validPlan.tasks.map((item) => ({ ...item, dueOffsetDays: 28 })) };
+    createMock.mockResolvedValue({ output_text: JSON.stringify(boundary) });
+    await expect(generateModelPlan(input)).resolves.toMatchObject(boundary);
+    createMock.mockResolvedValue({ output_text: JSON.stringify({ ...boundary, milestones: [{ ...boundary.milestones[0], targetOffsetDays: 29 }, boundary.milestones[1]] }) });
+    await expect(generateModelPlan(input)).rejects.toBeInstanceOf(PlannerOutputError);
+    createMock.mockResolvedValue({ output_text: JSON.stringify({ ...boundary, tasks: [{ ...boundary.tasks[0], dueOffsetDays: 29 }, ...boundary.tasks.slice(1)] }) });
+    await expect(generateModelPlan(input)).rejects.toBeInstanceOf(PlannerOutputError);
+  });
+
   it("maps provider failures to a safe error", async () => {
     createMock.mockRejectedValue(new Error("provider stack detail"));
 

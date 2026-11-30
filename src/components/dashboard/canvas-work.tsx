@@ -26,7 +26,7 @@ export function CanvasWork({ tasks, projectId }: { tasks: CanvasTask[]; projectI
       }
     }}>
       <p className="text-xs text-muted-foreground">More work to consider</p>
-      <ul className="mt-3 space-y-2">
+      <ul className="mt-3">
         {tasks.map((task) => (
           <li key={task.id}>
             <button id={`canvas-task-trigger-${task.id}`} type="button" aria-pressed={task.id === selectedId} aria-expanded={task.id === selectedId} aria-controls={task.id === selectedId ? `canvas-task-${task.id}` : undefined} onClick={() => setSelectedId(task.id === selectedId ? null : task.id)} className="command-work-item group w-full text-left">

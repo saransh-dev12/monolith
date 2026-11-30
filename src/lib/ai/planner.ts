@@ -111,7 +111,9 @@ export async function generateModelPlan(input: PlannerInput): Promise<ModelPlan>
 
   const parsed = modelPlanSchema.safeParse(json);
 
-  if (!parsed.success) {
+  if (!parsed.success ||
+    parsed.data.milestones.some((milestone) => milestone.targetOffsetDays > input.durationWeeks * 7) ||
+    parsed.data.tasks.some((task) => task.dueOffsetDays > input.durationWeeks * 7)) {
     throw new PlannerOutputError();
   }
 

@@ -45,6 +45,8 @@ In the Supabase dashboard → Auth → URL configuration: set Site URL to
 Then verify signup → (email confirm if enabled) → sign-in → session
 refresh → sign-out on production.
 
+For the local password-recovery candidate, review the recovery email template and allowlist against the exact requested redirect `<site>/auth/callback?next=/reset-password`, as well as the signup callback. Confirm that the email provider can deliver to the intended users and that the link is opened in the requesting browser for the default PKCE flow. Verify with a disposable account only after approval; confirm that invalid or expired links cannot change a password. Do not treat this local candidate as deployed or infer production email settings from the local Mailpit test.
+
 ## 4. Deploy (Vercel reference path)
 
 1. Import the repo, framework auto-detects Next.js. Build command
