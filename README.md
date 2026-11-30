@@ -46,7 +46,7 @@ Open `localhost:3000` and sign in with the seed account `demo@monolith.local` / 
 | `OPENAI_API_KEY` / `OPENAI_MODEL` | **server** | AI plan generation (optional) |
 | `PLANNER_DAILY_LIMIT` | server | Daily generations per user (default 5) |
 
-Without OpenAI keys the planner states it's unconfigured — everything else works.
+Without OpenAI keys, AI generation is switched off and the planner offers a clearly labelled, hand-written example plan instead. You can review, edit and save it exactly like a generated draft. Everything else works.
 
 ## Testing
 
@@ -70,6 +70,8 @@ Known limitation: overdue checks compare date-only values against UTC — timezo
 ## Deployment
 
 Full runbook: [docs/deployment.md](docs/deployment.md). Short version: create a Supabase project → `supabase db push` (never run the seed on production) → set the env vars in Vercel → deploy. Production configuration and the deployed commit must be verified separately for each release.
+
+Uptime monitoring: point a monitor at `GET /api/health`. It returns `200` only when Supabase Auth answers and a Postgres round trip succeeds, and `503` otherwise (`{"status","auth","database"}`).
 
 ## Docs
 

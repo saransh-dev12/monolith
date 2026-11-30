@@ -42,7 +42,7 @@ jobs:
           cache: npm
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 2.121.0
       - run: npm ci
       - name: Exercise a lower API row cap
         run: sed -i 's/^max_rows = 1000$/max_rows = 200/' supabase/config.toml
