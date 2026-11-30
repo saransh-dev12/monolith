@@ -32,7 +32,7 @@ variables were introduced by the UI work.
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable anon/publishable key (public; RLS is the guard). |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server-only. Planner quota + account admin. Never expose. |
 | `PLANNER_AI_API_KEY` | Server-only, optional. Free OpenRouter key; leave empty for templates only. |
-| `PLANNER_AI_MODEL` | Default `openrouter/free`. Only free models are accepted on OpenRouter. |
+| `PLANNER_AI_MODEL` | Optional comma-separated free model ids tried in order. Empty uses the built-in free list. Paid OpenRouter models are ignored. |
 | `PLANNER_AI_BASE_URL` | Optional OpenAI-compatible base URL. |
 | `PLANNER_DAILY_LIMIT` | Per-user daily drafts, 1–50. |
 | `NEXT_PUBLIC_SITE_URL` | Canonical origin, e.g. `https://monolith.example.com` — used for auth redirects and metadata. |
