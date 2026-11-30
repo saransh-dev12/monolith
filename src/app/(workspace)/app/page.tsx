@@ -7,6 +7,7 @@ import { ProgressValue } from "@/components/dashboard/progress-value";
 import { ActionArrow } from "@/components/dashboard/action-arrow";
 import { CanvasWork } from "@/components/dashboard/canvas-work";
 import { ProjectDialog } from "@/components/projects/project-dialog";
+import { SampleProjectButton } from "@/components/projects/sample-project-button";
 import { Button } from "@/components/ui/button";
 import { requireUser } from "@/lib/auth/session";
 import { getDashboardData } from "@/lib/data/projects";
@@ -143,6 +144,7 @@ export default async function DashboardPage(props: PageProps<"/app">) {
             <h2 id="empty-projects-heading" className="font-workspace-editorial text-4xl">No projects yet</h2>
             <p className="mt-3 max-w-sm text-sm leading-6 text-muted-foreground">Create a project to bring your milestones, tasks and progress together.</p>
             <ProjectDialog trigger={<Button className="mt-6"><Plus className="size-4" aria-hidden="true" />Create a project</Button>} />
+            <SampleProjectButton />
           </section>
         ) : (
           <section aria-labelledby="featured-heading" className="command-reference-layout">
