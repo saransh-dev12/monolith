@@ -22,11 +22,15 @@ import type { PlannerInput } from "@/lib/validation/schemas";
  */
 
 const DEFAULT_BASE_URL = "https://openrouter.ai/api/v1";
-// Free models come and go and vary in reliability, so several are tried in order.
-// These were checked against the planner prompt and schema on 2026-12-01.
+// Free models come and go, sometimes within hours: particle-ai/particle-1:free
+// was dropped from the free tier on 2026-12-01 after working that morning. Keep
+// this list short, re-check it against the live free list, and prefer setting
+// PLANNER_AI_MODEL in the environment so a change needs no code release.
+// Checked on 2026-12-01: only the first entry returned a valid plan reliably;
+// the others are fallbacks that may be rate limited upstream.
 const DEFAULT_MODELS = [
-  "particle-ai/particle-1:free",
   "nvidia/nemotron-3.5-super-vl:free",
+  "google/gemma-4-31b-it:free",
   "openrouter/free",
 ];
 const REQUEST_TIMEOUT_MS = 25_000;
