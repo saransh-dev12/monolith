@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { motion, useReducedMotion } from "motion/react";
@@ -33,13 +34,29 @@ export function WorkspaceNavigation() {
   const pathname = usePathname();
   const params = useSearchParams();
   const reduced = useReducedMotion();
+  const navRef = useRef<HTMLElement>(null);
+
+  // On narrow screens the tabs scroll sideways. Keep the current tab in view so
+  // the bar never opens on a half-cut label.
+  useEffect(() => {
+    const current = navRef.current?.querySelector<HTMLElement>('[aria-current="page"]');
+    current?.scrollIntoView({
+      inline: "center",
+      block: "nearest",
+      behavior: reduced ? "auto" : "smooth",
+    });
+  }, [pathname, params, reduced]);
+
   return (
     <nav
+      ref={navRef}
       aria-label="Workspace"
       data-overflow-clip
-      className="min-w-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      // Edge fades on small screens signal that more tabs sit off-screen; the inner
+      // padding keeps the first and last tab clear of them.
+      className="min-w-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden max-sm:[mask-image:linear-gradient(to_right,transparent,black_20px,black_calc(100%-20px),transparent)]"
     >
-      <div className="flex w-max items-center gap-1 p-1">
+      <div className="flex w-max items-center gap-1 p-1 max-sm:px-5">
         {links.map(({ href, label, icon: Icon, exact }) => {
           const archived =
             pathname === "/app/projects" && params.get("archived") === "1";
@@ -52,7 +69,7 @@ export function WorkspaceNavigation() {
               key={href}
               href={href}
               aria-current={active ? "page" : undefined}
-              className={`group relative flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-4 text-sm transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${active ? "text-foreground" : "text-muted-foreground"}`}
+              className={`group relative flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-3 text-sm sm:px-4 transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${active ? "text-foreground" : "text-muted-foreground"}`}
             >
               {active && (
                 <motion.span

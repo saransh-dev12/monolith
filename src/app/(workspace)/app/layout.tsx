@@ -78,7 +78,7 @@ export default async function WorkspaceLayout({
           <RouteTransition>{children}</RouteTransition>
         </main>
       </div>
-      <Toaster theme="system" position="top-right" />
+      <Toaster theme="system" position="bottom-right" />
     </TooltipProvider>
   );
 }
