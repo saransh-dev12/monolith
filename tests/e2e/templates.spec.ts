@@ -77,3 +77,52 @@ test("an empty account can start from a sample project in one click, once", asyn
     await client.from("projects").delete().neq("id", "00000000-0000-0000-0000-000000000000");
   }
 });
+
+test("planner dates are spelled out so they cannot be misread", async ({ page }) => {
+  await signIn(page, "demo@monolith.local", "monolith-demo");
+  await page.goto("/app/planner");
+  await page.getByRole("button", { name: /Prepare for an exam in three weeks/ }).click();
+  const target = page.getByLabel("Target").first();
+  await target.fill("2026-12-09");
+  await expect(page.getByText("Dec 9, 2026").first()).toBeVisible();
+});
+
+test("toasts appear at the bottom and do not cover the header actions", async ({ page }) => {
+  await signIn(page, "demo@monolith.local", "monolith-demo");
+  await page.goto("/app/planner");
+  await page.getByRole("button", { name: /Organise a small event/ }).click();
+  await page.getByRole("button", { name: "Confirm and save" }).click();
+  await page.getByRole("button", { name: "Save plan" }).click();
+  const toast = page.locator("[data-sonner-toast]").first();
+  await toast.waitFor();
+  const [t, header] = await Promise.all([
+    toast.boundingBox(),
+    page.getByRole("button", { name: "New project" }).boundingBox(),
+  ]);
+  expect(t && header && t.y > header.y + header.height).toBe(true);
+  // Clean up the project this check created.
+  await page.waitForURL("**/app/projects/*");
+  const id = page.url().split("/").pop();
+  const client = localClient();
+  await client.auth.signInWithPassword({ email: "demo@monolith.local", password: "monolith-demo" });
+  if (id) await client.from("projects").delete().eq("id", id);
+});
+
+test.describe("phone width", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("the current tab is scrolled fully into view in the top navigation", async ({ page }) => {
+    await signIn(page, "demo@monolith.local", "monolith-demo");
+    for (const [path, name] of [["/app/board", "Board"], ["/app/planner", "Planner"], ["/app/projects?archived=1", "Archived"]] as const) {
+      await page.goto(path);
+      const link = page.getByRole("navigation", { name: "Workspace" }).getByRole("link", { name, exact: true });
+      await link.waitFor();
+      await expect
+        .poll(async () => {
+          const box = await link.boundingBox();
+          return box ? box.x >= 0 && box.x + box.width <= 390 : false;
+        })
+        .toBe(true);
+    }
+  });
+});

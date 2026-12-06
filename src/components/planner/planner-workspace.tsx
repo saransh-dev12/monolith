@@ -30,7 +30,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { apiRequest } from "@/lib/client/api";
-import { addDaysIso, todayIsoDate } from "@/lib/format";
+import { addDaysIso, formatDate, todayIsoDate } from "@/lib/format";
 import { buildTemplatePlan, getPlanTemplate, PLAN_TEMPLATES } from "@/lib/planner/templates";
 import { plannerConfirmationSchema } from "@/lib/validation/schemas";
 import type {
@@ -68,6 +68,20 @@ function newTask(): PlannerTask {
     priority: "medium",
     dueDate: addDaysIso(todayIsoDate(), 7),
   };
+}
+
+/**
+ * Browsers show native date fields in the visitor's locale, so 09/12/2026 can
+ * mean 9 December or 12 September. This spells the chosen date out.
+ */
+function DateHint({ value }: { value: string | null }) {
+  const text = formatDate(value);
+  if (!text) return null;
+  return (
+    <p className="text-xs text-muted-foreground" aria-live="polite">
+      {text}
+    </p>
+  );
 }
 
 export function PlannerWorkspace({
@@ -578,6 +592,7 @@ export function PlannerWorkspace({
                             })
                           }
                         />
+                        <DateHint value={milestone.targetDate} />
                       </div>
                       <div className="space-y-2 sm:col-span-2">
                         <Label htmlFor={`milestone-description-${index}`}>
@@ -698,6 +713,7 @@ export function PlannerWorkspace({
                           })
                         }
                       />
+                      <DateHint value={task.dueDate} />
                     </div>
                     <div className="space-y-2 sm:col-span-3">
                       <Label htmlFor={`task-description-${index}`}>
