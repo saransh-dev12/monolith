@@ -65,3 +65,22 @@ refresh → sign-out on production.
   in CI).
 - Reconcile remaining checkboxes in `docs/v1-release-readiness.md`, then
   tag.
+
+## 6. Keeping the free AI models working
+
+AI drafting uses OpenRouter's free models, and those change without notice: on
+2026-12-01 `particle-ai/particle-1:free` became paid a few hours after it had
+passed testing. The code never calls a paid model (see `isFreeModel` in
+`src/lib/ai/planner.ts`), so a model leaving the free tier makes it fail over to
+the next one, not cost money. To refresh the list:
+
+1. List the models that are free right now:
+   `curl -s https://openrouter.ai/api/v1/models | jq -r '.data[] | select(.pricing.prompt=="0" and .pricing.completion=="0") | .id'`
+2. Try a candidate with a real planner request and check that it returns a plan
+   that passes the schema in `src/lib/planner/template-schema.ts`.
+3. Set `PLANNER_AI_MODEL` in Vercel (production) to a comma-separated list of
+   the ones that worked, best first (at most 3 requests are made per draft),
+   then redeploy. No code change or release is needed.
+
+If every listed model fails, the planner shows its error and the templates stay
+available.
