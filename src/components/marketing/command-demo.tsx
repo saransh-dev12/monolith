@@ -123,7 +123,7 @@ export function CommandDemo() {
           initial={reduce ? false : { opacity: 0 }}
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
+          transition={{ duration: 0.25 }}
         />
         <motion.path
           d={d}
@@ -134,7 +134,7 @@ export function CommandDemo() {
           initial={reduce ? false : { pathLength: 0 }}
           whileInView={{ pathLength: 1 }}
           viewport={{ once: true }}
-          transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
         />
       </svg>
 
@@ -167,7 +167,7 @@ export function CommandDemo() {
                   initial={reduce ? false : { height: 0 }}
                   whileInView={{ height: Math.max(4, (day.value / 6) * 32) }}
                   viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: index * 0.04 }}
+                  transition={{ duration: 0.22, delay: index * 0.015 }}
                   className={cn(
                     "w-full rounded-full",
                     index === 3 ? "bg-chart-1" : "bg-chart-2/35",

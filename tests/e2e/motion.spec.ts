@@ -168,6 +168,44 @@ test.describe("motion toolkit", () => {
     expect(errors).toEqual([]);
   });
 
+  test("framed pages show at once, scroll natively and rest when idle", async ({
+    page,
+  }) => {
+    await page.route("**/__framed", (route) =>
+      route.fulfill({
+        contentType: "text/html",
+        body: '<iframe src="/" style="width:1280px;height:720px;border:0"></iframe>',
+      }),
+    );
+    await page.addInitScript(() => {
+      const counter = window as unknown as { streamDraws: number };
+      counter.streamDraws = 0;
+      const clear = CanvasRenderingContext2D.prototype.clearRect;
+      CanvasRenderingContext2D.prototype.clearRect = function (...args) {
+        if (this.canvas.id === "site-3d") counter.streamDraws++;
+        return clear.apply(this, args);
+      };
+    });
+    await page.goto("/__framed");
+    const frame = page.frameLocator("iframe");
+    await expect(frame.locator("html")).toHaveAttribute("data-framed", "");
+    await expect(frame.locator("html")).not.toHaveClass(/lenis/);
+    await expect(frame.locator(".word-rise").first()).toHaveCSS("animation-name", "none");
+
+    const draws = () =>
+      frame.locator("html").evaluate(
+        () => (window as unknown as { streamDraws: number }).streamDraws,
+      );
+    await expect.poll(draws).toBeGreaterThan(0);
+    // Two seconds after the last activity the stream holds still.
+    await page.waitForTimeout(3000);
+    const resting = await draws();
+    await page.waitForTimeout(500);
+    expect(await draws()).toBe(resting);
+    await frame.locator("html").evaluate(() => window.scrollTo(0, 600));
+    await expect.poll(draws).toBeGreaterThan(resting);
+  });
+
   test("concepts demonstrate motion and stay static when reduced", async ({
     browser,
   }) => {

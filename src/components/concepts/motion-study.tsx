@@ -117,7 +117,7 @@ export function ConceptMotionStudy({ variant }: { variant: Variant }) {
           start: "top 72px",
           end: "+=170%",
           pin: true,
-          scrub: 1,
+          scrub: true,
           anticipatePin: 1,
           invalidateOnRefresh: true,
           onUpdate: (self: { progress: number }) => {
@@ -185,8 +185,8 @@ export function ConceptMotionStudy({ variant }: { variant: Variant }) {
         gsap.from(targets, {
           y: 22,
           opacity: 0,
-          duration: 0.5,
-          stagger: 0.08,
+          duration: 0.3,
+          stagger: 0.04,
           ease: "power2.out",
           scrollTrigger: {
             trigger: stageRef.current,

@@ -10,6 +10,7 @@ import { ThemeProvider } from "next-themes";
 import { MotionProvider } from "@/components/motion/motion-provider";
 
 import { getSiteUrl } from "@/lib/env";
+import { framedScript } from "@/lib/framed";
 
 import "./globals.css";
 
@@ -61,6 +62,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <body className="min-h-full bg-background text-foreground">
+        <script dangerouslySetInnerHTML={{ __html: framedScript }} />
         <ThemeProvider attribute="class" forcedTheme="dark" disableTransitionOnChange>
           <MotionProvider>{children}</MotionProvider>
         </ThemeProvider>

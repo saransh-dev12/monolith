@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import {AnimatePresence, motion} from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useInView } from "motion/react";
 import { useReducedMotion } from "@/components/motion/use-reduced-motion";
 import { ArrowRight, Check, CornerDownLeft } from "lucide-react";
 
@@ -44,18 +44,22 @@ export function StudioHero() {
   const [step, setStep] = useState<StepId>("idea");
   const [paused, setPaused] = useState(false);
   const [userPaused, setUserPaused] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(rootRef);
 
   useEffect(() => {
-    if (reduce || paused || userPaused) return;
+    // The demo only advances while it can be seen.
+    if (reduce || paused || userPaused || !inView) return;
     const index = steps.findIndex((item) => item.id === step);
     const timer = window.setTimeout(() => {
       setStep(steps[(index + 1) % steps.length].id);
     }, 4600);
     return () => window.clearTimeout(timer);
-  }, [step, paused, userPaused, reduce]);
+  }, [step, paused, userPaused, reduce, inView]);
 
   return (
     <div
+      ref={rootRef}
       className="relative"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
@@ -63,11 +67,9 @@ export function StudioHero() {
       onBlurCapture={() => setPaused(false)}
     >
       <motion.div
-        initial={reduce ? false : { y: 28, opacity: 0, rotate: 1.5 }}
-        animate={{ y: 0, opacity: 1, rotate: 0 }}
         whileHover={reduce ? undefined : { rotateX: 1.5, rotateY: -2 }}
         style={{ transformPerspective: 1200 }}
-        transition={{ type: "spring", stiffness: 110, damping: 20, delay: 0.15 }}
+        transition={{ type: "spring", stiffness: 420, damping: 36 }}
         className="overflow-hidden rounded-3xl border border-border/70 bg-card shadow-[0_48px_120px_-56px_rgba(0,0,0,0.9)]"
       >
         <div className="flex items-center justify-between border-b border-border/60 px-4 py-3">
@@ -104,7 +106,7 @@ export function StudioHero() {
                   <motion.span
                     layoutId="studio-hero-step"
                     className="absolute inset-0 rounded-full bg-primary"
-                    transition={{ type: "spring", stiffness: 320, damping: 28 }}
+                    transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
                   />
                 ) : null}
                 <span className="relative">{item.label}</span>
@@ -117,10 +119,9 @@ export function StudioHero() {
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={step}
-              initial={reduce ? false : { opacity: 0, y: 12, filter: "blur(4px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              exit={reduce ? undefined : { opacity: 0, y: -10, filter: "blur(4px)" }}
-              transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+              initial={reduce ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0, transition: { duration: 0.18, ease: [0.16, 1, 0.3, 1] } }}
+              exit={reduce ? undefined : { opacity: 0, y: -6, transition: { duration: 0.08 } }}
             >
               {step === "idea" ? (
                 <div>
@@ -182,7 +183,7 @@ export function StudioHero() {
                         key={milestone.title}
                         initial={reduce ? false : { opacity: 0, x: -10 }}
                         animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: 0.08 + index * 0.08 }}
+                        transition={{ duration: 0.18, delay: index * 0.025 }}
                         className="flex items-center gap-3 rounded-lg border border-border/60 bg-background/40 px-3 py-2.5"
                       >
                         <span className="grid size-5 place-items-center rounded-full border border-chart-2/40 num text-[10px] text-chart-2">
@@ -260,7 +261,7 @@ export function StudioHero() {
                       <motion.div
                         initial={reduce ? false : { width: 0 }}
                         animate={{ width: "40%" }}
-                        transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+                        transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
                         className="h-full rounded-full bg-chart-3"
                       />
                     </div>

@@ -32,7 +32,7 @@ function useRevealed(ref: React.RefObject<HTMLElement | null>) {
             observer?.disconnect();
           }
         },
-        { rootMargin: "-80px" },
+        { rootMargin: "0px" },
       );
       observer.observe(el);
     } catch {
@@ -43,7 +43,7 @@ function useRevealed(ref: React.RefObject<HTMLElement | null>) {
       if (el.getBoundingClientRect().top < window.innerHeight * 1.1) {
         setShown(true);
       }
-    }, 1100);
+    }, 300);
 
     return () => {
       observer?.disconnect();

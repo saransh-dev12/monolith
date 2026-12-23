@@ -31,7 +31,7 @@ const palette = {
   "--t-mint": "#6ff2c4",
 } as React.CSSProperties;
 
-const spring = { type: "spring", stiffness: 120, damping: 20 } as const;
+const spring = { type: "spring", stiffness: 420, damping: 40 } as const;
 
 function Label({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
@@ -66,7 +66,7 @@ function Ring({ value }: { value: number }) {
           initial={{ strokeDashoffset: circumference }}
           whileInView={{ strokeDashoffset: circumference * (1 - value / 100) }}
           viewport={{ once: true }}
-          transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
         />
       </svg>
       <span className="absolute font-[family-name:var(--font-atelier-mono)] text-sm tabular-nums">
@@ -109,7 +109,7 @@ export default function AtelierPage() {
   const progress = Math.round((done / demoTasks.length) * 100);
 
   return (
-    <SmoothScroll lerp={0.075}>
+    <SmoothScroll>
     <div
       style={palette}
       className="bg-[var(--t-void)] font-[family-name:var(--font-atelier-sans)] text-[var(--t-text)]"
@@ -142,7 +142,7 @@ export default function AtelierPage() {
             <motion.div
               initial={reduce ? false : { y: 16, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
-              transition={{ ...spring, delay: 0.05 }}
+              transition={{ ...spring, delay: 0.01 }}
               className="inline-flex items-center gap-2 rounded-full border border-[var(--t-line)] bg-white/[0.04] px-3 py-1.5"
             >
               <Sparkles className="size-3.5 text-[var(--t-mint)]" aria-hidden="true" />
@@ -163,7 +163,7 @@ export default function AtelierPage() {
             <motion.p
               initial={reduce ? false : { y: 20, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
-              transition={{ ...spring, delay: 0.28 }}
+              transition={{ ...spring, delay: 0.06 }}
               className="mt-6 max-w-lg text-sm leading-6 text-[var(--t-text)]/60 sm:text-base"
             >
               Monolith is a studio for the whole arc: a sentence becomes a reviewed
@@ -174,7 +174,7 @@ export default function AtelierPage() {
             <motion.div
               initial={reduce ? false : { y: 20, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
-              transition={{ ...spring, delay: 0.38 }}
+              transition={{ ...spring, delay: 0.08 }}
               className="mt-8 flex flex-wrap gap-3"
             >
               <ClickSpark color="var(--t-mint)">
@@ -215,7 +215,7 @@ export default function AtelierPage() {
               }
               initial={reduce ? false : { y: 50, opacity: 0, rotate: 2 }}
               animate={{ y: 0, opacity: 1, rotate: 0 }}
-              transition={{ ...spring, delay: 0.2 }}
+              transition={{ ...spring, delay: 0.04 }}
               className="relative rounded-[28px] border border-[var(--t-line)] bg-[var(--t-panel)]/80 p-4 shadow-[0_40px_120px_-40px_rgba(0,0,0,0.9)] backdrop-blur-xl"
             >
               <div className="flex items-center justify-between px-1 pb-3">
@@ -237,7 +237,7 @@ export default function AtelierPage() {
                         <motion.div
                           initial={reduce ? false : { height: 0 }}
                           animate={{ height: Math.max(5, (day.value / 6) * 88) }}
-                          transition={{ ...spring, delay: 0.5 + index * 0.06 }}
+                          transition={{ ...spring, delay: index * 0.02 }}
                           className={cn(
                             "w-full rounded-full",
                             index === 3
@@ -306,7 +306,7 @@ export default function AtelierPage() {
               aria-hidden="true"
               initial={reduce ? false : { opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ ...spring, delay: 0.7 }}
+              transition={{ ...spring, delay: 0.1 }}
               className="absolute -bottom-5 -left-4 hidden rounded-2xl border border-[var(--t-mint)]/30 bg-[var(--t-panel)] px-3 py-2 shadow-xl sm:block"
             >
               <p className="font-[family-name:var(--font-atelier-mono)] text-[9px] uppercase tracking-[0.12em] text-[var(--t-text)]/45">
@@ -449,7 +449,7 @@ export default function AtelierPage() {
                   initial={reduce ? false : { opacity: 0 }}
                   whileInView={{ opacity: 1 }}
                   viewport={{ once: true }}
-                  transition={{ duration: 1, delay: 0.3 }}
+                  transition={{ duration: 0.3, delay: 0.06 }}
                 />
                 <motion.path
                   d="M8,140 C50,132 70,110 110,112 C150,114 170,88 210,84 C250,80 270,96 310,78 C350,60 370,52 410,44 C450,36 470,42 510,26 L552,20"
@@ -460,7 +460,7 @@ export default function AtelierPage() {
                   initial={reduce ? false : { pathLength: 0 }}
                   whileInView={{ pathLength: 1 }}
                   viewport={{ once: true }}
-                  transition={{ duration: 1.3, ease: [0.16, 1, 0.3, 1] }}
+                  transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
                 />
               </svg>
 
@@ -492,7 +492,7 @@ export default function AtelierPage() {
                     initial={reduce ? false : { width: 0 }}
                     whileInView={{ width: "68%" }}
                     viewport={{ once: true }}
-                    transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
+                    transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
                     className="h-full rounded-full bg-gradient-to-r from-[var(--t-lilac)] to-[var(--t-coral)]"
                   />
                 </div>
@@ -528,7 +528,7 @@ export default function AtelierPage() {
                 initial={reduce ? false : { y: 24, opacity: 0 }}
                 whileInView={{ y: 0, opacity: 1 }}
                 viewport={{ once: true }}
-                transition={{ ...spring, delay: index * 0.08 }}
+                transition={{ ...spring, delay: index * 0.02 }}
                 className="group rounded-2xl border border-[var(--t-line)] bg-[var(--t-panel)]/60 p-4 transition-colors hover:border-[var(--t-lilac)]/40"
               >
                 <div className="flex items-center justify-between">
@@ -762,7 +762,7 @@ export default function AtelierPage() {
                           key={milestone}
                           initial={reduce ? false : { opacity: 0, x: -12 }}
                           animate={{ opacity: 1, x: 0 }}
-                          transition={{ delay: 0.08 + index * 0.08 }}
+                          transition={{ delay: index * 0.02 }}
                           className="flex items-center gap-3 rounded-xl border border-[var(--t-line)] bg-white/[0.03] px-3 py-2.5"
                         >
                           <span className="font-[family-name:var(--font-atelier-mono)] text-[9px] text-[var(--t-lilac)]">

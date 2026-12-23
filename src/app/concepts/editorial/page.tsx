@@ -110,7 +110,7 @@ export default function EditorialPage() {
         initial: { y: 18, opacity: 0 },
         whileInView: { y: 0, opacity: 1 },
         viewport: { once: true, margin: "-70px" },
-        transition: { duration: 0.6, ease },
+        transition: { duration: 0.3, ease },
       };
 
   const horizons = ["This week", "Two weeks", "This month"];
@@ -119,7 +119,7 @@ export default function EditorialPage() {
   const windowSeries = demoSeries.slice(-windowDays);
 
   return (
-    <SmoothScroll lerp={0.12}>
+    <SmoothScroll>
     <div style={palette} className="bg-[var(--e-paper)] font-[family-name:var(--font-editorial-sans)] text-[var(--e-ink)]">
       {/* MASTHEAD */}
       <header className="border-b-2 border-[var(--e-ink)] bg-[var(--e-paper)]">
@@ -171,7 +171,7 @@ export default function EditorialPage() {
             <motion.div
               initial={reduce ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, ease }}
+              transition={{ duration: 0.3, ease }}
               className="flex items-center gap-3"
             >
               <span className="bg-[var(--e-oxblood)] px-2 py-1 font-[family-name:var(--font-plex)] text-[9px] uppercase tracking-[0.18em] text-[var(--e-paper)]">
@@ -192,7 +192,7 @@ export default function EditorialPage() {
               <motion.p
                 initial={reduce ? false : { opacity: 0 }}
                 animate={{ opacity: 1 }}
-                transition={{ duration: 0.6, delay: 0.2 }}
+                transition={{ duration: 0.3, delay: 0.04 }}
                 className="max-w-xl text-sm leading-6 text-[var(--e-ink)]/70 sm:text-base sm:leading-7"
               >
                 Monolith takes a sentence, drafts a plan you can edit, writes only
@@ -202,7 +202,7 @@ export default function EditorialPage() {
               <motion.div
                 initial={reduce ? false : { opacity: 0 }}
                 animate={{ opacity: 1 }}
-                transition={{ duration: 0.6, delay: 0.3 }}
+                transition={{ duration: 0.3, delay: 0.06 }}
                 className="flex flex-wrap items-start gap-3 sm:justify-end"
               >
                 <ClickSpark color="var(--e-oxblood)">
@@ -229,7 +229,7 @@ export default function EditorialPage() {
           <motion.aside
             initial={reduce ? false : { opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease, delay: 0.2 }}
+            transition={{ duration: 0.3, ease, delay: 0.04 }}
             aria-label="Illustrative execution ledger"
             className="self-start border border-[var(--e-ink)] bg-[var(--e-paper-2)]"
           >
@@ -270,7 +270,7 @@ export default function EditorialPage() {
                     key={index}
                     initial={reduce ? false : { height: 0 }}
                     animate={{ height: `${(value / 19) * 100}%` }}
-                    transition={{ duration: 0.5, ease, delay: 0.4 + index * 0.025 }}
+                    transition={{ duration: 0.3, ease, delay: index * 0.006 }}
                     className={cn(
                       "flex-1",
                       index === demoSeries.length - 1
@@ -292,7 +292,7 @@ export default function EditorialPage() {
                 <motion.div
                   initial={reduce ? false : { width: 0 }}
                   animate={{ width: "68%" }}
-                  transition={{ duration: 0.9, ease, delay: 0.5 }}
+                  transition={{ duration: 0.3, ease, delay: 0.1 }}
                   className="h-full bg-[var(--e-oxblood)]"
                 />
               </div>
@@ -716,7 +716,7 @@ export default function EditorialPage() {
                       key={`${horizon}-${index}`}
                       initial={reduce ? false : { height: 0 }}
                       animate={{ height: `${(value / 19) * 100}%` }}
-                      transition={{ duration: 0.4, ease, delay: index * 0.02 }}
+                      transition={{ duration: 0.3, ease, delay: index * 0.006 }}
                       className={cn(
                         "flex-1",
                         index === 0
