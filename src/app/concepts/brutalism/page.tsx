@@ -78,11 +78,11 @@ export default function BrutalismPage() {
         initial: { y: 28, opacity: 0 },
         whileInView: { y: 0, opacity: 1 },
         viewport: { once: true, margin: "-60px" },
-        transition: { duration: 0.5, ease },
+        transition: { duration: 0.3, ease },
       };
 
   return (
-    <SmoothScroll lerp={0.16}>
+    <SmoothScroll>
     <div
       style={palette}
       className="bg-[var(--b-paper)] font-[family-name:var(--font-brutal-mono)] text-[var(--b-ink)]"
@@ -120,7 +120,7 @@ export default function BrutalismPage() {
             <motion.p
               initial={reduce ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ delay: 0.25, duration: 0.4 }}
+              transition={{ delay: 0.05, duration: 0.3 }}
               className="mt-7 max-w-xl border-l-4 border-[var(--b-blue)] pl-4 text-sm leading-6 sm:text-base"
             >
               An idea becomes a plan. A plan becomes milestones and tasks. Tasks
@@ -156,7 +156,7 @@ export default function BrutalismPage() {
             <motion.div
               initial={reduce ? false : { rotate: -3, y: 30, opacity: 0 }}
               animate={{ rotate: -1.5, y: 0, opacity: 1 }}
-              transition={{ type: "spring", stiffness: 220, damping: 24, delay: 0.15 }}
+              transition={{ type: "spring", stiffness: 420, damping: 40, delay: 0.01 }}
               className="border-2 border-[var(--b-ink)] bg-white shadow-[8px_8px_0_var(--b-ink)]"
             >
               <div className="flex items-center justify-between border-b-2 border-[var(--b-ink)] bg-[var(--b-blue)] px-3 py-2 text-[10px] font-bold uppercase tracking-[0.16em] text-white">
@@ -187,7 +187,7 @@ export default function BrutalismPage() {
                     key={index}
                     initial={reduce ? false : { scaleY: 0 }}
                     animate={{ scaleY: 1 }}
-                    transition={{ delay: 0.3 + index * 0.03, duration: 0.35, ease }}
+                    transition={{ delay: index * 0.02, duration: 0.35, ease }}
                     style={{ height: `${(value / 19) * 100}%` }}
                     className={cn(
                       "flex-1 origin-bottom border border-[var(--b-ink)]",
@@ -334,7 +334,7 @@ export default function BrutalismPage() {
                       initial={reduce ? false : { scaleY: 0 }}
                       whileInView={{ scaleY: 1 }}
                       viewport={{ once: true }}
-                      transition={{ delay: index * 0.03, duration: 0.4, ease }}
+                      transition={{ delay: index * 0.02, duration: 0.3, ease }}
                       style={{ height: `${(value / 19) * 100}%` }}
                       className={cn(
                         "origin-bottom border-2 border-[var(--b-ink)] transition-transform group-hover:-translate-y-1",
@@ -557,8 +557,8 @@ export default function BrutalismPage() {
               <motion.li
                 key={task.id}
                 layout
-                initial={reduce ? false : { clipPath: "inset(0 100% 0 0)" }}
-                animate={{ clipPath: "inset(0 0 0 0)" }}
+                initial={reduce ? false : { clipPath: "inset(0 100% 0 0%)" }}
+                animate={{ clipPath: "inset(0 0% 0 0%)" }}
                 transition={{ duration: 0.28, ease }}
                 className="flex items-center gap-3 border-b-2 border-[var(--b-ink)] px-3 py-2.5 last:border-b-0"
               >

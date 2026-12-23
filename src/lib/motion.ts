@@ -5,7 +5,8 @@ export const EASE_OUT = [0.16, 1, 0.3, 1] as const;
 /**
  * Dashboard 2.0 interaction system. Durations follow the interaction spec:
  * buttons 100–120ms (CSS only), hover 150ms, menus 180ms, dialogs 240ms,
- * pages 300ms. Every overlay exits faster than it enters.
+ * pages and reveals 250ms. Nothing that gates reading exceeds 350ms.
+ * Every overlay exits faster than it enters.
  */
 export const motionDurations = {
   press: 0.1,
@@ -13,8 +14,8 @@ export const motionDurations = {
   menu: 0.18,
   dialog: 0.24,
   panel: 0.28,
-  page: 0.3,
-  reveal: 0.55,
+  page: 0.25,
+  reveal: 0.25,
 } as const;
 
 export const springLift = {
@@ -68,8 +69,8 @@ export const staggerContainer: Variants = {
   hidden: {},
   show: {
     transition: {
-      staggerChildren: 0.05,
-      delayChildren: 0.04,
+      staggerChildren: 0.03,
+      delayChildren: 0,
     },
   },
 };

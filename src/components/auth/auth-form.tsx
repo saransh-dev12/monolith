@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useActionState, useState } from "react";
-import { motion } from "motion/react";
 import { ArrowRight, Eye, EyeOff, LoaderCircle } from "lucide-react";
 
 import { MonolithMark } from "@/components/brand/monolith-mark";
@@ -53,13 +52,8 @@ export function AuthForm({
   const isSignup = mode === "signup";
 
   return (
-    <motion.div
-      data-motion-reveal
-      className="w-full max-w-md"
-      initial={{ opacity: 0, y: 14 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
-    >
+    // The dialog already animates itself; only the full page needs an entrance.
+    <div className={embedded ? "w-full max-w-md" : "animate-enter w-full max-w-md"}>
     <Card className={embedded ? "w-full gap-0 rounded-none border-0 bg-card py-0 shadow-none ring-0 [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(8)]" : "w-full gap-5 rounded-2xl border-border/70 bg-card shadow-[0_32px_80px_-48px_rgba(0,0,0,0.9)]"}>
       {embedded ? (
         <div className="flex items-center gap-3 px-6 pb-6 pt-6 sm:px-8 sm:pt-8">
@@ -216,6 +210,6 @@ export function AuthForm({
         ) : null}
       </CardFooter>
     </Card>
-    </motion.div>
+    </div>
   );
 }

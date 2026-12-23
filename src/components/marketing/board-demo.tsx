@@ -89,7 +89,7 @@ export function BoardDemo() {
                     onClick={() => advance(task.id)}
                     whileHover={reduce ? undefined : { y: -2 }}
                     whileTap={reduce ? undefined : { scale: 0.98 }}
-                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                    transition={{ type: "spring", stiffness: 520, damping: 40 }}
                     className="group w-full rounded-xl border border-border/60 bg-card px-2.5 py-2 text-left transition-colors hover:border-chart-2/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   >
                     <span className="flex items-start justify-between gap-2">
@@ -129,7 +129,7 @@ export function BoardDemo() {
             <motion.div
               className="h-full rounded-full bg-chart-3"
               animate={{ width: `${Math.round((done / tasks.length) * 100)}%` }}
-              transition={{ type: "spring", stiffness: 260, damping: 30 }}
+              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
             />
           </div>
           <span className="num text-[10px] text-chart-3">

@@ -4,22 +4,22 @@ import { useEffect } from "react";
 import Lenis from "lenis";
 
 import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { isFramed } from "@/lib/framed";
 
-type SmoothScrollProps = {
-  children: React.ReactNode;
-  lerp?: number;
-};
-
-export function SmoothScroll({ children, lerp = 0.1 }: SmoothScrollProps) {
+export function SmoothScroll({ children }: { children: React.ReactNode }) {
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    // Native scrolling when framed (no extra frame loop) or motion is reduced.
+    if (isFramed() || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       ScrollTrigger.refresh();
-      return;
+      let active = true;
+      document.fonts?.ready.then(() => { if (active) ScrollTrigger.refresh(); }).catch(() => {});
+      return () => { active = false; };
     }
 
     let active = true;
     const lenis = new Lenis({
-      lerp,
+      // High enough that the page settles within about a third of a second.
+      lerp: 0.22,
       autoRaf: false,
       smoothWheel: true,
       syncTouch: false,
@@ -51,7 +51,7 @@ export function SmoothScroll({ children, lerp = 0.1 }: SmoothScrollProps) {
       gsap.ticker.lagSmoothing(500, 33);
       lenis.destroy();
     };
-  }, [lerp]);
+  }, []);
 
   return <>{children}</>;
 }

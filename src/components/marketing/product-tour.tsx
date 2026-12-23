@@ -111,10 +111,11 @@ export function ProductTour() {
     <section ref={sectionRef} id="product" className="mx-auto w-full max-w-[1240px] px-4 py-16 sm:px-6 lg:py-24 motion-safe:min-h-[190svh] motion-safe:lg:py-0">
       <div className="grid gap-10 lg:grid-cols-[0.65fr_1.35fr] lg:items-center lg:gap-14 motion-safe:max-lg:min-h-[175svh] motion-safe:max-lg:grid-rows-[auto_1fr] motion-safe:lg:sticky motion-safe:lg:top-16 motion-safe:lg:min-h-[calc(100svh-4rem)]">
         <motion.div
-          initial={reduce ? false : { opacity: 0, y: 12, filter: "blur(4px)" }}
-          whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.5 }}
+          data-motion-reveal
+          initial={reduce ? false : { opacity: 0, y: 8 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.1 }}
+          transition={{ duration: 0.25 }}
         >
           <p className="eyebrow text-primary">
             The workspace
@@ -170,7 +171,7 @@ export function ProductTour() {
                     className="h-full"
                     initial={false}
                     animate={{ opacity: tab === item.value ? 1 : 0, y: tab === item.value || reduce ? 0 : 8 }}
-                    transition={{ duration: reduce ? 0 : 0.24 }}
+                    transition={{ duration: reduce ? 0 : 0.18 }}
                   >
                     {item.value === "command" ? <CommandDemo /> : item.value === "board" ? <BoardDemo /> : <PlannerPreview />}
                   </motion.div>

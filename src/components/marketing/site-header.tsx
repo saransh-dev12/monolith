@@ -9,6 +9,7 @@ import { Wordmark } from "@/components/brand/monolith-mark";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useReducedMotion } from "@/components/motion/use-reduced-motion";
+import { isFramed } from "@/lib/framed";
 
 const sections = [
   { href: "#story", label: "Workflow" },
@@ -27,12 +28,12 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
   });
 
   useEffect(() => {
-    if (reduce) return;
+    if (reduce || isFramed()) return;
     let frame = 0;
     let start = 0;
     const tick = (time: number) => {
       if (!start) start = time;
-      const progress = Math.min((time - start) / 850, 1);
+      const progress = Math.min((time - start) / 320, 1);
       setIntroCount(Math.round(progress * 100));
       if (progress < 1) frame = requestAnimationFrame(tick);
     };
@@ -43,7 +44,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
   return (
     <header
       className={cn(
-        "sticky top-0 z-50 transition-colors duration-300",
+        "sticky top-0 z-50 transition-colors duration-200",
         scrolled
           ? "border-b border-border bg-background/95"
           : "border-b border-transparent bg-transparent",
@@ -54,15 +55,16 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
           <Link href="/" aria-label="Monolith home" className="relative">
             <motion.span
               aria-hidden="true"
+              data-intro
               className="pointer-events-none absolute left-0 top-0 size-8 rounded-full border border-primary"
               initial={reduce ? false : { opacity: 0.7, scale: 2.2 }}
               animate={{ opacity: 0, scale: 0.7 }}
-              transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
             />
             <Wordmark />
           </Link>
           {!reduce && introCount < 100 ? (
-            <span aria-hidden="true" className="pointer-events-none absolute left-1 top-9 text-[10px] tabular-nums text-primary">
+            <span aria-hidden="true" data-intro className="pointer-events-none absolute left-1 top-9 text-[10px] tabular-nums text-primary">
               {introCount}
             </span>
           ) : null}

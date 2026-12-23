@@ -85,7 +85,6 @@ function PlanVisual() {
             "Plan draft"
           ) : (
             <TextShimmer
-              duration={2.2}
               className="[--base-color:var(--color-muted-foreground)] [--base-gradient-color:var(--color-foreground)]"
             >
               Plan draft
@@ -306,7 +305,7 @@ export function WorkflowStory() {
             initial={reduce ? { opacity: 0 } : { scaleX: 0, rotateY: 75, opacity: 0 }}
             whileInView={reduce ? undefined : { scaleX: [0, 1, 0], rotateY: [75, 0, 75], opacity: [0, 1, 0] }}
             viewport={{ once: true }}
-            transition={{ duration: 1.8, times: [0, 0.55, 1], ease: "easeInOut" }}
+            transition={{ duration: 0.35, times: [0, 0.55, 1], ease: "easeInOut" }}
           />
         </div>
         <div className="flex flex-wrap items-end justify-between gap-4">
@@ -340,7 +339,7 @@ export function WorkflowStory() {
                     <li key={item.number}>
                       <div
                         className={cn(
-                          "border-l-2 py-3 pl-5 transition-colors duration-300",
+                          "border-l-2 py-3 pl-5 transition-colors duration-200",
                           isActive ? "border-primary" : "border-border/50",
                         )}
                       >
@@ -373,7 +372,7 @@ export function WorkflowStory() {
                               height: isActive ? "auto" : 0,
                               opacity: isActive ? 1 : 0,
                             }}
-                            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
                             className="overflow-hidden"
                           >
                             <p className="max-w-md pt-2 text-sm leading-6 text-muted-foreground">
@@ -406,9 +405,9 @@ export function WorkflowStory() {
             <div className="relative">
               <motion.div
                 key={active}
-                initial={reduce ? false : { opacity: 0, y: 20, filter: "blur(6px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+                initial={reduce ? false : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
                 className="rounded-3xl border border-border/70 bg-card p-3 shadow-[0_40px_100px_-60px_rgba(0,0,0,0.9)]"
               >
                 <div className="mb-3 flex items-center justify-between px-2 pt-1">

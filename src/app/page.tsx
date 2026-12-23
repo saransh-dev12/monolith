@@ -30,7 +30,7 @@ export default async function HomePage() {
   const secondaryLabel = user ? "Open the planner" : "Sign in to explore";
 
   return (
-    <AuthDialog><SmoothScroll lerp={0.08}>
+    <AuthDialog><SmoothScroll>
       <div className="marketing-page ember-field min-h-dvh overflow-x-clip">
         <MonolithCanvas />
         <div className="grain-overlay" aria-hidden="true" />
@@ -85,9 +85,12 @@ export default async function HomePage() {
 
               </div>
 
-              <Reveal delay={0.08} className="relative z-10 min-w-0">
+              <div
+                className="animate-enter relative z-10 min-w-0"
+                style={{ "--enter-y": "16px", "--enter-r": "1deg" } as React.CSSProperties}
+              >
                 <StudioHero />
-              </Reveal>
+              </div>
             </div>
 
             <div className="mt-14 flex items-center gap-4 border-t border-border/70 pt-5 lg:mt-20">

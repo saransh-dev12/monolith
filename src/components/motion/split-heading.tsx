@@ -1,73 +1,47 @@
-"use client";
-
-import { useEffect, useRef } from "react";
-
-import { gsap, SplitText } from "@/lib/gsap";
+import { Children, cloneElement, isValidElement } from "react";
 
 type SplitHeadingProps = {
   children: React.ReactNode;
   className?: string;
   as?: "h1" | "h2" | "h3";
-  delay?: number;
-  stagger?: number;
   label?: string;
 };
+
+/**
+ * Wraps every word in a mask so it can rise in with CSS alone. Rendered on the
+ * server: the heading starts moving at first paint and needs no hydration.
+ */
+function splitWords(node: React.ReactNode, count: { i: number }): React.ReactNode {
+  return Children.map(node, (child) => {
+    if (typeof child === "string") {
+      return child.split(/(\s+)/).map((part, index) => {
+        if (!part.trim()) return part;
+        const style = { "--i": count.i++ } as React.CSSProperties;
+        return (
+          <span key={index} className="word-mask">
+            <span className="word-rise" style={style}>
+              {part}
+            </span>
+          </span>
+        );
+      });
+    }
+    if (isValidElement<{ children?: React.ReactNode }>(child) && child.props.children) {
+      return cloneElement(child, undefined, splitWords(child.props.children, count));
+    }
+    return child;
+  });
+}
 
 export function SplitHeading({
   children,
   className,
-  as = "h1",
-  delay = 0.12,
-  stagger = 0.028,
+  as: Tag = "h1",
   label,
 }: SplitHeadingProps) {
-  const ref = useRef<HTMLHeadingElement>(null);
-
-  useEffect(() => {
-    const node = ref.current;
-    if (!node) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    let cancelled = false;
-    let split: SplitText | null = null;
-    let context: gsap.Context | null = null;
-
-    const run = () => {
-      if (cancelled || !node.isConnected) return;
-      split = new SplitText(node, {
-        type: "lines,words",
-        mask: "lines",
-        aria: label ? "none" : "auto",
-      });
-      context = gsap.context(() => {
-        gsap.from(split?.words ?? [], {
-          yPercent: 118,
-          opacity: 0,
-          rotate: 1.5,
-          duration: 0.95,
-          ease: "power4.out",
-          stagger,
-          delay,
-        });
-      }, node);
-    };
-
-    if (document.fonts?.status === "loaded") {
-      run();
-    } else {
-      document.fonts?.ready.then(run).catch(run);
-    }
-
-    return () => {
-      cancelled = true;
-      context?.revert();
-      split?.revert();
-    };
-  }, [delay, stagger, label]);
-
-  const props = { ref, className, "aria-label": label };
-
-  if (as === "h2") return <h2 {...props}>{children}</h2>;
-  if (as === "h3") return <h3 {...props}>{children}</h3>;
-  return <h1 {...props}>{children}</h1>;
+  return (
+    <Tag className={className} aria-label={label}>
+      {splitWords(children, { i: 0 })}
+    </Tag>
+  );
 }

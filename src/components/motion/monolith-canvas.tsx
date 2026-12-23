@@ -2,6 +2,13 @@
 
 import { useEffect, useRef } from "react";
 
+import { isFramed } from "@/lib/framed";
+
+/** The soft glow is drawn this much smaller, then scaled up: cheap blur. */
+const GLOW_SCALE = 0.125;
+/** How long the stream keeps flowing after activity inside a frame. */
+const FRAMED_AWAKE_MS = 2000;
+
 /** A quiet stream of ember filaments; the canvas never intercepts input. */
 export function MonolithCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -11,17 +18,25 @@ export function MonolithCanvas() {
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const framed = isFramed();
+    const glow = document.createElement("canvas");
+    const glowCtx = glow.getContext("2d");
     let width = 0;
     let height = 0;
     let frame = 0;
-    let start = 0;
+    // Only advances while frames are drawn, so a paused stream resumes in place.
+    let clock = 0;
     let lastDraw = 0;
     let hidden = document.hidden;
+    let offscreen = false;
+    let awakeUntil = 0;
 
     const resize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+      const dpr = Math.min(window.devicePixelRatio || 1, framed ? 1 : 1.25);
+      glow.width = Math.ceil(width * GLOW_SCALE);
+      glow.height = Math.ceil(height * GLOW_SCALE);
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       canvas.style.width = `${width}px`;
@@ -31,14 +46,17 @@ export function MonolithCanvas() {
 
     // The stream is drawn in document coordinates, so scrolling reveals new
     // portions of one path rather than repeating the same viewport decoration.
+    const flowing = (now: number) =>
+      !motion.matches && !hidden && !offscreen && (!framed || now < awakeUntil);
     const draw = (now: number) => {
+      frame = 0;
       if (!motion.matches && now - lastDraw < 32) {
-        if (!hidden) frame = requestAnimationFrame(draw);
+        if (flowing(now)) frame = requestAnimationFrame(draw);
         return;
       }
+      if (lastDraw) clock += Math.min(now - lastDraw, 64) / 1000;
       lastDraw = now;
-      if (!start) start = now;
-      const time = motion.matches ? 0 : (now - start) / 1000;
+      const time = motion.matches ? 0 : clock;
       const scroll = window.scrollY;
       const pageHeight = Math.max(document.documentElement.scrollHeight, height);
       const scrollRange = Math.max(pageHeight - height, 1);
@@ -83,23 +101,27 @@ export function MonolithCanvas() {
       light.addColorStop(0.55, "rgba(255,84,41,0.22)");
       light.addColorStop(0.88, "rgba(255,84,41,0.58)");
       light.addColorStop(1, "rgba(255,84,41,0.11)");
-      ctx.save();
-      ctx.strokeStyle = light;
-      ctx.shadowColor = "rgba(255,84,41,0.5)";
-      ctx.shadowBlur = width < 640 ? 8 : 14;
-      ctx.filter = `blur(${width < 640 ? 10 : 16}px)`;
-      ctx.lineCap = "round";
-      ctx.lineWidth = width < 640 ? 13 : 20;
-      for (const lane of [-14, -8, -2, 4, 10, 16]) {
-        ctx.beginPath();
-        for (let j = 0; j <= 40; j++) {
-          const y = -80 + (height + 160) * j / 40;
-          const x = pathX(scroll + y, lane);
-          if (j === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      if (glowCtx) {
+        glowCtx.setTransform(1, 0, 0, 1, 0, 0);
+        glowCtx.clearRect(0, 0, glow.width, glow.height);
+        glowCtx.setTransform(GLOW_SCALE, 0, 0, GLOW_SCALE, 0, 0);
+        glowCtx.strokeStyle = light;
+        glowCtx.shadowColor = "rgba(255,84,41,0.5)";
+        glowCtx.shadowBlur = (width < 640 ? 8 : 14) * GLOW_SCALE;
+        glowCtx.filter = `blur(${(width < 640 ? 10 : 16) * GLOW_SCALE}px)`;
+        glowCtx.lineCap = "round";
+        glowCtx.lineWidth = width < 640 ? 13 : 20;
+        for (const lane of [-14, -8, -2, 4, 10, 16]) {
+          glowCtx.beginPath();
+          for (let j = 0; j <= 40; j++) {
+            const y = -80 + (height + 160) * j / 40;
+            const x = pathX(scroll + y, lane);
+            if (j === 0) glowCtx.moveTo(x, y); else glowCtx.lineTo(x, y);
+          }
+          glowCtx.stroke();
         }
-        ctx.stroke();
+        ctx.drawImage(glow, 0, 0, glow.width / GLOW_SCALE, glow.height / GLOW_SCALE);
       }
-      ctx.restore();
       for (let i = 0; i < lanes; i++) {
         const lane = i - (lanes - 1) / 2;
         ctx.beginPath();
@@ -137,26 +159,46 @@ export function MonolithCanvas() {
       tip.addColorStop(1, "rgba(255,84,41,0)");
       ctx.fillStyle = tip;
       ctx.fillRect(glowX - 24, headY - 24, 48, 48);
-      if (!motion.matches && !hidden) frame = requestAnimationFrame(draw);
+      if (flowing(now)) frame = requestAnimationFrame(draw);
+    };
+    // Redraw once, then keep flowing only while that is allowed.
+    const wake = () => {
+      awakeUntil = performance.now() + FRAMED_AWAKE_MS;
+      if (!frame && !hidden && !offscreen) frame = requestAnimationFrame(draw);
     };
     const render = () => {
       cancelAnimationFrame(frame);
+      frame = 0;
       resize();
-      start = 0;
       lastDraw = 0;
+      awakeUntil = performance.now() + FRAMED_AWAKE_MS;
       draw(performance.now());
     };
-    const onScroll = () => { if (motion.matches && !hidden) draw(performance.now()); };
-    const visibility = () => { hidden = document.hidden; if (hidden) cancelAnimationFrame(frame); else render(); };
+    const onScroll = () => {
+      if (motion.matches) { if (!hidden) draw(performance.now()); } else wake();
+    };
+    const visibility = () => {
+      hidden = document.hidden;
+      if (hidden) { cancelAnimationFrame(frame); frame = 0; } else render();
+    };
+    // Inside a frame this also reports the frame scrolling out of the parent page.
+    const observer = new IntersectionObserver(([entry]) => {
+      offscreen = !entry.isIntersecting;
+      if (offscreen) { cancelAnimationFrame(frame); frame = 0; } else wake();
+    });
+    observer.observe(canvas);
     window.addEventListener("resize", render);
     window.addEventListener("scroll", onScroll, { passive: true });
+    if (framed) window.addEventListener("pointermove", wake, { passive: true });
     document.addEventListener("visibilitychange", visibility);
     motion.addEventListener("change", render);
     render();
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("resize", render);
+      observer.disconnect();
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("pointermove", wake);
       document.removeEventListener("visibilitychange", visibility);
       motion.removeEventListener("change", render);
     };

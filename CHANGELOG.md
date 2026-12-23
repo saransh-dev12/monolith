@@ -3,6 +3,14 @@
 ## Unreleased
 
 ### Changed
+- Faster public pages. Entrances and state changes now take about 80-350ms
+  (the scroll demos stay scroll-driven). The hero headline and preview animate
+  with CSS from first paint instead of waiting for hydration, and scrolling
+  settles in about half a second instead of one and a half.
+- Inside another page's iframe: no intro animation, native scrolling, canvas
+  capped at 1x and drawn only for two seconds after activity or visibility.
+- The landing glow is blurred on a small offscreen canvas, so a frame costs a
+  fraction of what it did.
 - AI drafting no longer uses OpenAI. It calls any OpenAI-compatible endpoint
   (default: OpenRouter's free auto-router) with plain `fetch`, validates the
   output with Zod, retries once, and reports a busy provider clearly. On
